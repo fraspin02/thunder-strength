@@ -1,35 +1,34 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
-import { Bolt } from "@/components/brand/Bolt";
-import { gsap, MM, SplitText, useGSAP } from "@/lib/gsap";
+import { useCountUp } from "@/hooks/useCountUp";
+import { useReveal } from "@/hooks/useReveal";
+import { gsap, MM, useGSAP } from "@/lib/gsap";
 
-/** Frase gigante che si colora parola per parola durante lo scroll; parola chiave in rosso. */
+// TODO: sostituire testo e numeri con i dati reali dell'azienda
+const STATS = [
+  { value: "15", suffix: "+", label: "Anni di esperienza" },
+  { value: "3", suffix: " mm", label: "Spessore acciaio" },
+  { value: "500", suffix: " kg", label: "Carico massimo" },
+];
+
+/** Chi siamo: foto in parallasse, testo sull'azienda e tre numeri. */
 export default function Manifesto() {
   const root = useRef<HTMLElement>(null);
+  useReveal(root);
+  useCountUp(root);
 
   useGSAP(
     () => {
       const el = root.current!;
       const mm = gsap.matchMedia();
       mm.add(MM.motion, () => {
-        const split = SplitText.create(el.querySelector("[data-manifesto]"), { type: "words" });
         gsap.fromTo(
-          split.words,
-          { opacity: 0.2 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.1,
-            scrollTrigger: { trigger: el.querySelector("[data-manifesto]"), start: "top 80%", end: "bottom 45%", scrub: true },
-          },
+          el.querySelector("[data-about-img]"),
+          { yPercent: -8 },
+          { yPercent: 8, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
         );
-        gsap.to(el.querySelector("[data-bolt-rotate]"), {
-          rotation: 360,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 },
-        });
-        return () => split.revert();
       });
       return () => mm.revert();
     },
@@ -37,23 +36,46 @@ export default function Manifesto() {
   );
 
   return (
-    <section ref={root} id="manifesto" aria-label="Manifesto" className="relative bg-chassis py-section">
-      <div className="container-site grid gap-12 lg:grid-cols-[1fr_auto] lg:items-start">
-        <div>
-          <p className="eyebrow mb-10 flex items-center gap-4">
-            <span className="h-px w-10 bg-red" aria-hidden /> Manifesto
-          </p>
-          <p data-manifesto className="h-display max-w-[16ch] text-display">
-            Non costruiamo attrezzi. Costruiamo <span className="text-red">la struttura</span> su cui si allena la forza.
-          </p>
-        </div>
-        <div className="flex items-center gap-6 lg:flex-col lg:pt-24">
-          <div data-bolt-rotate className="grid h-24 w-24 place-items-center rounded-full border border-white/10 md:h-32 md:w-32">
-            <Bolt className="h-12 w-auto md:h-16" />
+    <section ref={root} id="manifesto" aria-labelledby="about-title" className="relative bg-chassis py-section">
+      <div className="container-site grid items-center gap-12 lg:grid-cols-12 lg:gap-20">
+        <div data-reveal="clip" className="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-graphite lg:col-span-6 lg:aspect-[4/5]">
+          <div data-about-img className="absolute -inset-y-[10%] inset-x-0">
+            <Image
+              src="/images/details/weld-steel.webp"
+              alt="Saldatura tra due tubolari in acciaio nero di un telaio THUNDER"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </div>
-          <p className="max-w-[22ch] text-sm leading-relaxed lg:text-center">
-            Progettati e collaudati per vent&apos;anni di utilizzo intensivo in sala.
+        </div>
+
+        <div className="lg:col-span-6">
+          <p className="eyebrow mb-6 flex items-center gap-4" data-reveal="fade">
+            <span className="h-px w-10 bg-red" aria-hidden /> Chi siamo
           </p>
+          <h2 id="about-title" className="h-display text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.92]" data-reveal="lines">
+            Acciaio progettato <span className="text-red">per durare</span>
+          </h2>
+          <div className="mt-8 max-w-xl space-y-4 leading-relaxed text-steel-light" data-reveal="fade">
+            <p>
+              THUNDER STRENGTH progetta e costruisce attrezzature per l&apos;allenamento della forza: rack, panche, macchine isotoniche e
+              stazioni cavi pensate per l&apos;uso intensivo di palestre e studi.
+            </p>
+            <p>Telai in acciaio da 3 mm, saldature robotizzate e verniciatura a polvere: ogni macchina è collaudata per anni di carichi pesanti.</p>
+          </div>
+
+          <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
+            {STATS.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse gap-2">
+                <dt className="eyebrow text-[0.6rem] leading-snug">{s.label}</dt>
+                <dd className="h-display whitespace-nowrap text-[clamp(2rem,4vw,3.5rem)] leading-none">
+                  <span data-count={s.value}>{s.value}</span>
+                  <span className="text-red">{s.suffix}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
