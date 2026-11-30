@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
 import { useShop } from "@/components/providers/ShopProvider";
@@ -9,7 +10,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 
 export const NAV = [
-  { label: "Prodotti", href: "#piu-scelti" },
+  { label: "Prodotti", href: "/prodotti/" },
   { label: "Linee", href: "#linee" },
   { label: "Palestre & B2B", href: "#b2b" },
   { label: "Showroom", href: "#showroom" },
@@ -80,9 +81,13 @@ export default function Header() {
     }
   }, [menuOpen, lock, unlock]);
 
+  const onHome = usePathname() === "/";
+  // Ancore (#linee…): in home scroll morbido, nelle altre pagine si torna alla home sull'ancora.
+  const target = (href: string) => (href.startsWith("#") && !onHome ? `/${href}` : href);
   const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
     setMenuOpen(false);
+    if (!href.startsWith("#") || !onHome) return;
+    e.preventDefault();
     setTimeout(() => scrollTo(href), menuOpen ? 350 : 0);
   };
 
@@ -116,9 +121,9 @@ export default function Header() {
             <ul className="flex items-center gap-9">
               {NAV.map((n) => (
                 <li key={n.label}>
-                  <a href={n.href} onClick={go(n.href)} className="link-line font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-white/85 transition-colors hover:text-white">
+                  <Link href={target(n.href)} onClick={go(n.href)} className="link-line font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-white/85 transition-colors hover:text-white">
                     {n.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -150,10 +155,10 @@ export default function Header() {
           <ul className="space-y-1">
             {NAV.map((n, i) => (
               <li key={n.label} className="overflow-hidden">
-                <a data-menu-item href={n.href} onClick={go(n.href)} className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.6rem,12vw,5rem)] font-black uppercase italic leading-[0.95] text-white">
+                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.6rem,12vw,5rem)] font-black uppercase italic leading-[0.95] text-white">
                   <span className="eyebrow not-italic text-red-light">0{i + 1}</span>
                   {n.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

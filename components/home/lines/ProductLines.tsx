@@ -59,13 +59,10 @@ function Card({ line, index, total }: { line: ProductLine; index: number; total:
   return (
     <li className={COLS[index]}>
       <div data-reveal="clip" data-reveal-delay={(index % 2) * 0.12}>
-        {line.product ? (
-          <TransitionLink href={`/prodotti/${line.product}`} className={cls} data-cursor="VEDI" aria-label={`Linea ${line.name}`}>
-            {body}
-          </TransitionLink>
-        ) : (
-          <div className={cls}>{body}</div>
-        )}
+        {/* Ogni card apre l'archivio della linea con i prodotti filtrati */}
+        <TransitionLink href={`/linee/${line.slug}/`} className={cls} data-cursor="VEDI" aria-label={`Linea ${line.name}: vedi i prodotti`}>
+          {body}
+        </TransitionLink>
       </div>
     </li>
   );
