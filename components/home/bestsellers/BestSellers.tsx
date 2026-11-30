@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useShop } from "@/components/providers/ShopProvider";
-import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { bestSellers, formatPrice, type Product } from "@/data/products";
 import { useReveal } from "@/hooks/useReveal";
@@ -11,7 +10,6 @@ import { gsap, MM, useGSAP } from "@/lib/gsap";
 
 function ProductCard({ p }: { p: Product }) {
   const { add } = useShop();
-  const { scrollTo } = useSmoothScroll();
   return (
     <article className="group relative flex w-[78vw] shrink-0 snap-start flex-col sm:w-[44vw] lg:w-[30vw] xl:w-[26vw]">
       <TransitionLink href={`/prodotti/${p.slug}`} data-cursor="VEDI" className="relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-graphite">
@@ -42,15 +40,9 @@ function ProductCard({ p }: { p: Product }) {
       </div>
       {/* Pulsante rapido: visibile su hover (desktop), sempre su touch */}
       <div className="mt-4 transition-all duration-500 ease-expo-out [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
-        {p.priceOnRequest ? (
-          <button type="button" onClick={() => scrollTo("#b2b")} className="btn btn-outline w-full !py-3 text-xs">
-            Richiedi preventivo
-          </button>
-        ) : (
-          <button type="button" onClick={() => add(p)} className="btn btn-red w-full !py-3 text-xs" aria-label={`Aggiungi ${p.name} al carrello`}>
-            Aggiungi al carrello
-          </button>
-        )}
+        <button type="button" onClick={() => add(p)} className="btn btn-red w-full !py-3 text-xs" aria-label={`Aggiungi ${p.name} al carrello`}>
+          Aggiungi al carrello
+        </button>
       </div>
     </article>
   );

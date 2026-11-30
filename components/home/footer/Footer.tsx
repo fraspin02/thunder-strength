@@ -12,7 +12,7 @@ const SOCIAL = ["Instagram", "YouTube", "LinkedIn", "Facebook"];
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-chassis pb-20 pt-20 text-sm md:pb-0">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-chassis pt-20 text-sm">
       <div className="container-site">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,1fr)_1.3fr]">
           <div>

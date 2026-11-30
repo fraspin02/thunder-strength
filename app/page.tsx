@@ -14,7 +14,6 @@ import FinalCta from "@/components/home/cta/FinalCta";
 import Footer from "@/components/home/footer/Footer";
 import CartDrawer from "@/components/shop/CartDrawer";
 import SearchOverlay from "@/components/shop/SearchOverlay";
-import MobileStickyBar from "@/components/shop/MobileStickyBar";
 
 export default function HomePage() {
   return (
@@ -37,7 +36,6 @@ export default function HomePage() {
       <Footer />
       <CartDrawer />
       <SearchOverlay />
-      <MobileStickyBar />
     </>
   );
 }

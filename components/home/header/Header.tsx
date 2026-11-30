@@ -6,6 +6,7 @@ import Logo from "@/components/brand/Logo";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 
 export const NAV = [
   { label: "Prodotti", href: "#piu-scelti" },
@@ -23,14 +24,6 @@ export function IconSearch() {
     </svg>
   );
 }
-function IconUser() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-    </svg>
-  );
-}
 export function IconBag() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
@@ -43,28 +36,19 @@ export function IconBag() {
 export default function Header() {
   const ref = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const showRef = useRef<gsap.core.Tween | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { count, setCartOpen, setSearchOpen } = useShop();
   const { lock, unlock, scrollTo } = useSmoothScroll();
 
-  // Trasparente sopra l'hero → nero con blur; si nasconde scendendo, riappare salendo.
+  // Header sempre visibile (sticky): trasparente sopra l'hero, nero con blur dopo i primi 40px.
   useGSAP(
     () => {
-      const el = ref.current!;
-      const showAnim = gsap.from(el, { yPercent: -110, paused: true, duration: 0.5, ease: "power3.out" }).progress(1);
-      showRef.current = showAnim;
       ScrollTrigger.create({
         start: 0,
         end: "max",
         onRefresh: (self) => setScrolled(self.scroll() > 40),
-        onUpdate: (self) => {
-          const y = self.scroll();
-          setScrolled(y > 40);
-          if (y < 160 || self.direction === -1 || document.documentElement.classList.contains("is-locked")) showAnim.play();
-          else showAnim.reverse();
-        },
+        onUpdate: (self) => setScrolled(self.scroll() > 40),
       });
     },
     { scope: ref },
@@ -76,7 +60,6 @@ export default function Header() {
     if (!m) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (menuOpen) {
-      showRef.current?.play();
       lock();
       gsap.set(m, { display: "flex" });
       gsap.fromTo(m, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: reduce ? 0 : 0.7, ease: "expo.inOut" });
@@ -107,12 +90,25 @@ export default function Header() {
     <>
       <header
         ref={ref}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ${menuOpen ? "!transform-none" : ""} ${
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ${
           scrolled ? "border-b border-white/5 bg-chassis/80 backdrop-blur-md" : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="container-site flex h-[72px] items-center justify-between gap-6 md:h-20">
-          <Link href="/" aria-label="Thunder Strength — home" className="shrink-0">
+        {/* Mobile: menu a sinistra, logo al centro, cerca e carrello a destra. Desktop: logo, nav, icone. */}
+        <div className="container-site grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-20 lg:flex lg:justify-between lg:gap-6">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
+            className="relative z-[60] -ml-2.5 grid h-11 w-11 place-items-center justify-self-start text-white lg:hidden"
+          >
+            <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "rotate-[45deg]" : "-translate-y-[4px]"}`} />
+            <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "-rotate-[45deg]" : "translate-y-[4px]"}`} />
+          </button>
+
+          <Link href="/" aria-label="Thunder Strength — home" className="shrink-0 justify-self-center">
             <Logo />
           </Link>
 
@@ -128,29 +124,15 @@ export default function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1 text-white md:gap-2">
+          <div className="-mr-2.5 flex items-center gap-0.5 justify-self-end text-white md:gap-2 lg:mr-0">
             <button type="button" onClick={() => setSearchOpen(true)} className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/10" aria-label="Cerca">
               <IconSearch />
             </button>
-            <a href="#" className="hidden h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/10 md:grid" aria-label="Account">
-              <IconUser />
-            </a>
             <button type="button" onClick={() => setCartOpen(true)} className="relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/10" aria-label={`Carrello, ${count} articoli`}>
               <IconBag />
               <span className={`absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red px-1 font-display text-[0.65rem] font-bold leading-none transition-transform duration-500 ease-expo-out ${count ? "scale-100" : "scale-0"}`}>
                 {count}
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
-              className="relative z-[60] grid h-11 w-11 place-items-center lg:hidden"
-            >
-              <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "rotate-[45deg]" : "-translate-y-[4px]"}`} />
-              <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "-rotate-[45deg]" : "translate-y-[4px]"}`} />
             </button>
           </div>
         </div>
@@ -176,9 +158,9 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-        <div data-menu-item className="flex items-center justify-between text-white/70">
-          <a href="#" className="eyebrow">Account</a>
-          <a href="#b2b" onClick={go("#b2b")} className="eyebrow text-red-light">Richiedi un preventivo</a>
+        <div data-menu-item className="flex items-center justify-between gap-4 text-white/70">
+          <a href="tel:+390200000000" className="eyebrow whitespace-nowrap">+39 02 0000 0000</a>
+          <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
         </div>
       </div>
     </>

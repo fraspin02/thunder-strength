@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useReveal } from "@/hooks/useReveal";
@@ -125,7 +126,7 @@ export default function B2B() {
               </dd>
             </div>
           </dl>
-          <MagneticButton href="#contatti" variant="ghost-blue" arrow>
+          <MagneticButton href={waLink(B2B_MESSAGE)} variant="ghost-blue" arrow>
             Richiedi un preventivo
           </MagneticButton>
         </div>

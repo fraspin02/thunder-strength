@@ -41,7 +41,11 @@ export default function MagneticButton({ children, variant = "red", href, onClic
   );
   return (
     <span ref={ref} className="inline-block will-change-transform">
-      {href ? (
+      {href && /^https?:/.test(href) ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={ariaLabel}>
+          {inner}
+        </a>
+      ) : href ? (
         <Link href={href} className={cls} aria-label={ariaLabel}>
           {inner}
         </Link>

@@ -12,7 +12,8 @@ npm run build    # export statico in out/ (GitHub Pages)
 
 - `app/` — layout (font Barlow/Inter, provider, cursore, grana), home `page.tsx`, stub scheda `prodotti/[slug]`
 - `components/home/<sezione>/` — una cartella per sezione (preloader, header, hero, manifesto, lines, flagship, bestsellers, trust, b2b, materials, testimonials, gallery, cta, footer)
-- `components/shop/` — mini-carrello (drawer), ricerca overlay, sticky bar mobile
+- `components/shop/` — mini-carrello (drawer) con richiesta preventivo su WhatsApp, ricerca overlay
+- `lib/whatsapp.ts` — numero WhatsApp (**TODO: numero reale**) e messaggi precompilati
 - `components/providers/` — `SmoothScrollProvider` (Lenis + ScrollTrigger), `ShopProvider` (carrello mock), `TransitionProvider` (sipario blu obliquo)
 - `components/brand/` — fulmine e logo SVG (**TODO: sostituire con SVG ufficiale**)
 - `hooks/` — `useReveal`, `useMagnetic`, `useCountUp`, `useReducedMotion`
@@ -29,4 +30,4 @@ Basta sovrascriverli con le foto vere (stesso nome). Lo script non sovrascrive f
 
 Contenuti mancanti marcati `TODO` nel codice: video hero, foto categoria Cardio, macro
 verniciatura/cuscinetti/imbottiture, foto galleria, loghi partner, foto testimonianze,
-indirizzo/P.IVA reali, newsletter e checkout.
+indirizzo/P.IVA/telefono reali, numero WhatsApp (`lib/whatsapp.ts`), newsletter.
