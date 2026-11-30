@@ -70,7 +70,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
               <div className="mt-8">
                 <ProductActions p={p} />
-                <p className="mt-3 text-xs text-steel">Dal carrello invii la richiesta di preventivo su WhatsApp: ti rispondiamo con prezzo finale e tempi di consegna.</p>
               </div>
 
               <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-steel-light">

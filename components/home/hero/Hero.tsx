@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useRef } from "react";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { gsap, MM, SplitText, useGSAP, BOLT_ANGLE, padMasks } from "@/lib/gsap";
-import { onIntroDone } from "@/lib/intro";
 
 // TODO: sostituire con video ufficiale (loop B/N: macro acciaio, dischi, cavi, atleta in penombra).
 // Quando il file esiste, impostare il percorso (es. "/video/hero.mp4"): su desktop verrà usato
@@ -27,7 +26,7 @@ export default function Hero() {
         gsap.set(el.querySelectorAll("[data-hero-fade]"), { y: 30, autoAlpha: 0 });
         gsap.set(el.querySelector("[data-hero-media]"), { scale: 1.12 });
 
-        const intro = gsap.timeline({ paused: true });
+        const intro = gsap.timeline({ delay: 0.15 });
         intro
           .set(el.querySelectorAll("[data-hero-in]"), { visibility: "visible" })
           .to(el.querySelector("[data-hero-media]"), { scale: 1, duration: 2.4, ease: "expo.out" }, 0)
@@ -35,7 +34,6 @@ export default function Hero() {
           // a fine ingresso ripristina il testo intero (torna la crenatura A·T persa dallo split)
           .add(() => split.revert())
           .to(el.querySelectorAll("[data-hero-fade]"), { y: 0, autoAlpha: 1, duration: 1, stagger: 0.1 }, 0.6);
-        const off = onIntroDone(() => intro.play());
 
         // Allo scroll: il media si scala e si arrotonda (card 24px), il testo sale in parallasse
         gsap
@@ -44,15 +42,14 @@ export default function Hero() {
           .to(el.querySelector("[data-hero-content]"), { yPercent: -35, autoAlpha: 0.2, ease: "none" }, 0);
 
         return () => {
-          off();
+          intro.kill();
           split.revert();
         };
       });
 
       mm.add(MM.reduce, () => {
         gsap.set(el.querySelectorAll("[data-hero-in]"), { visibility: "visible", autoAlpha: 0 });
-        const off = onIntroDone(() => gsap.to(el.querySelectorAll("[data-hero-in]"), { autoAlpha: 1, duration: 0.6, ease: "none" }));
-        return off;
+        gsap.to(el.querySelectorAll("[data-hero-in]"), { autoAlpha: 1, duration: 0.6, ease: "none" });
       });
 
       return () => mm.revert();

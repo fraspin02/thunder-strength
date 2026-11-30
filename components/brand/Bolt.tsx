@@ -43,7 +43,7 @@ export function Bolt({ title, outlined, ...props }: BoltProps) {
   );
 }
 
-/** Solo contorno, per preloader e CTA finale (stroke disegnabile). */
+/** Solo contorno, per sipario e CTA finale (stroke disegnabile). */
 export function BoltOutline({ strokeWidth = 1, ...props }: SVGProps<SVGSVGElement> & { strokeWidth?: number }) {
   return (
     <svg viewBox="-4 -4 108 168" aria-hidden {...props}>

@@ -6,7 +6,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 type SmoothScrollCtx = {
   lenis: Lenis | null;
-  /** Blocca lo scroll (drawer, overlay, preloader) */
+  /** Blocca lo scroll (drawer, overlay, menu) */
   lock: () => void;
   unlock: () => void;
   scrollTo: (target: string | number | HTMLElement) => void;

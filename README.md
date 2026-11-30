@@ -11,7 +11,7 @@ npm run build    # export statico in out/ (GitHub Pages)
 ## Struttura
 
 - `app/` — layout (font Barlow/Inter, provider, cursore, grana), home `page.tsx`, archivio `prodotti/` e `linee/[slug]` (filtrato per linea), scheda `prodotti/[slug]`
-- `components/home/<sezione>/` — una cartella per sezione (preloader, header, hero, manifesto, lines, flagship, bestsellers, trust, b2b, materials, testimonials, gallery, cta, footer)
+- `components/home/<sezione>/` — una cartella per sezione (header, hero, manifesto, lines, flagship, bestsellers, trust, b2b, materials, testimonials, gallery, cta, footer)
 - `components/shop/` — mini-carrello (drawer) con richiesta preventivo su WhatsApp, ricerca overlay
 - `lib/whatsapp.ts` — numero WhatsApp e messaggi precompilati
 - `components/providers/` — `SmoothScrollProvider` (Lenis + ScrollTrigger), `ShopProvider` (carrello mock), `TransitionProvider` (sipario blu obliquo)

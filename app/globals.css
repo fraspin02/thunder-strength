@@ -202,10 +202,6 @@
   animation: grain 0.9s steps(5) infinite;
 }
 
-/* Preloader nascosto se già visto in questa sessione (classe impostata prima dell'hydration) */
-html.intro-seen [data-preloader] {
-  display: none;
-}
 html.js [data-hero-in] {
   visibility: hidden;
 }

@@ -118,7 +118,6 @@ export default function CartDrawer() {
               <IconWhatsApp /> Richiedi preventivo
             </button>
           )}
-          <p className="text-center text-xs">Si apre WhatsApp con il riepilogo già scritto: ti rispondiamo con prezzo finale, disponibilità e tempi di consegna.</p>
         </div>
       </div>
     </div>

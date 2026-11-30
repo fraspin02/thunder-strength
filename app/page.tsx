@@ -1,4 +1,3 @@
-import Preloader from "@/components/home/preloader/Preloader";
 import Header from "@/components/home/header/Header";
 import Hero from "@/components/home/hero/Hero";
 import Manifesto from "@/components/home/manifesto/Manifesto";
@@ -18,7 +17,6 @@ import SearchOverlay from "@/components/shop/SearchOverlay";
 export default function HomePage() {
   return (
     <>
-      <Preloader />
       <Header />
       <main id="main">
         <Hero />

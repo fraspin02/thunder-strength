@@ -29,9 +29,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Prima dell'hydration: se il preloader è già stato visto in questa sessione lo nascondiamo subito.
 // La classe "js" nasconde i titoli hero finché GSAP non li anima (niente flash senza JS: restano visibili).
-const introScript = `document.documentElement.classList.add("js");try{if(sessionStorage.getItem("ts-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`;
+const introScript = `document.documentElement.classList.add("js")`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
