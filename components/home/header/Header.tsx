@@ -13,6 +13,7 @@ import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 export const NAV = [
   ...productLines.map((l) => ({ label: l.name, href: `/linee/${l.slug}/` })),
   { label: "Palestre", href: "#b2b" },
+  { label: "Contatti", href: "/contatti/" },
 ];
 
 export function IconSearch() {
@@ -99,14 +100,14 @@ export default function Header() {
         }`}
       >
         {/* Mobile: menu a sinistra, logo al centro, cerca e carrello a destra. Desktop: logo, nav, icone. */}
-        <div className="container-site grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-20 lg:flex lg:justify-between lg:gap-6">
+        <div className="container-site grid h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-20 xl:flex xl:justify-between xl:gap-6">
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
-            className="relative z-[60] -ml-2.5 grid h-11 w-11 place-items-center justify-self-start text-white lg:hidden"
+            className="relative z-[60] -ml-2.5 grid h-11 w-11 place-items-center justify-self-start text-white xl:hidden"
           >
             <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "rotate-[45deg]" : "-translate-y-[4px]"}`} />
             <span className={`absolute h-px w-6 bg-white transition-transform duration-500 ease-expo-out ${menuOpen ? "-rotate-[45deg]" : "translate-y-[4px]"}`} />
@@ -116,11 +117,11 @@ export default function Header() {
             <Logo />
           </Link>
 
-          <nav aria-label="Principale" className="hidden lg:block">
-            <ul className="flex items-center gap-6 xl:gap-9">
+          <nav aria-label="Principale" className="hidden xl:block">
+            <ul className="flex items-center gap-7 2xl:gap-9">
               {NAV.map((n) => (
                 <li key={n.label}>
-                  <Link href={target(n.href)} onClick={go(n.href)} aria-current={pathname === n.href ? "page" : undefined} className="link-line whitespace-nowrap font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] xl:text-[0.8rem] xl:tracking-[0.16em] text-white/85 transition-colors hover:text-white">
+                  <Link href={target(n.href)} onClick={go(n.href)} aria-current={pathname === n.href ? "page" : undefined} className="link-line whitespace-nowrap font-display text-[0.78rem] font-semibold uppercase tracking-[0.15em] text-white/85 transition-colors hover:text-white">
                     {n.label}
                   </Link>
                 </li>
@@ -128,7 +129,7 @@ export default function Header() {
             </ul>
           </nav>
 
-          <div className="-mr-2.5 flex items-center gap-0.5 justify-self-end text-white md:gap-2 lg:mr-0">
+          <div className="-mr-2.5 flex items-center gap-0.5 justify-self-end text-white md:gap-2 xl:mr-0">
             <button type="button" onClick={() => setSearchOpen(true)} className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/10" aria-label="Cerca">
               <IconSearch />
             </button>
@@ -148,7 +149,7 @@ export default function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="stripes fixed inset-0 z-[45] hidden flex-col justify-between bg-chassis px-gutter pb-28 pt-28 lg:!hidden"
+        className="stripes fixed inset-0 z-[45] hidden flex-col justify-between bg-chassis px-gutter pb-28 pt-28 xl:!hidden"
       >
         <nav aria-label="Menu mobile">
           <ul className="space-y-1">

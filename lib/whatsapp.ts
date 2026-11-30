@@ -34,3 +34,8 @@ export const B2B_MESSAGE = [
   "Metri quadri indicativi:",
   "Città:",
 ].join("\n");
+
+// TODO: indirizzo email reale (ora è quello di prova del footer)
+export const CONTACT_EMAIL = "info@thunderstrength.it";
+export const PHONE_DISPLAY = "+39 334 535 1486";
+export const PHONE_TEL = "+393345351486";
