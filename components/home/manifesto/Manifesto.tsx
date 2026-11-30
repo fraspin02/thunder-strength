@@ -6,9 +6,8 @@ import { useCountUp } from "@/hooks/useCountUp";
 import { useReveal } from "@/hooks/useReveal";
 import { gsap, MM, useGSAP } from "@/lib/gsap";
 
-// TODO: sostituire testo e numeri con i dati reali dell'azienda
 const STATS = [
-  { value: "15", suffix: "+", label: "Anni di esperienza" },
+  { value: "10", suffix: "", label: "Anni di garanzia" },
   { value: "3", suffix: " mm", label: "Spessore acciaio" },
   { value: "500", suffix: " kg", label: "Carico massimo" },
 ];
@@ -55,14 +54,14 @@ export default function Manifesto() {
             <span className="h-px w-10 bg-red" aria-hidden /> Chi siamo
           </p>
           <h2 id="about-title" className="h-display text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.92]" data-reveal="lines">
-            Acciaio progettato <span className="text-red">per durare</span>
+            Un marchio nuovo, <span className="text-red">nato per durare</span>
           </h2>
           <div className="mt-8 max-w-xl space-y-4 leading-relaxed text-steel-light" data-reveal="fade">
             <p>
-              THUNDER STRENGTH progetta e costruisce attrezzature per l&apos;allenamento della forza: rack, panche, macchine isotoniche e
-              stazioni cavi pensate per l&apos;uso intensivo di palestre e studi.
+              THUNDER STRENGTH è un marchio nuovo, nato per portare in palestre, studi e home gym attrezzature per la forza senza
+              compromessi: rack, panche, macchine isotoniche e stazioni cavi.
             </p>
-            <p>Telai in acciaio da 3 mm, saldature robotizzate e verniciatura a polvere: ogni macchina è collaudata per anni di carichi pesanti.</p>
+            <p>Telai in acciaio da 3 mm, saldature robotizzate e verniciatura a polvere: ogni macchina è progettata per reggere anni di carichi pesanti.</p>
           </div>
 
           <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">

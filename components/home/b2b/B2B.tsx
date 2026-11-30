@@ -106,13 +106,7 @@ export default function B2B() {
         </ol>
 
         <div className="mt-20 flex flex-col gap-12 lg:flex-row lg:items-end lg:justify-between">
-          <dl className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-14">
-            <div className="flex flex-col-reverse">
-              <dt className="eyebrow mt-2 text-white/70">Palestre allestite</dt>
-              <dd className="h-display text-6xl md:text-7xl">
-                +<span data-count="350">350</span>
-              </dd>
-            </div>
+          <dl className="grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-14">
             <div className="flex flex-col-reverse">
               <dt className="eyebrow mt-2 text-white/70">Anni di garanzia</dt>
               <dd className="h-display text-6xl md:text-7xl">
