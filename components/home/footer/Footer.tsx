@@ -39,7 +39,7 @@ export default function Footer() {
             <address className="space-y-3 not-italic leading-relaxed">
               <p>Showroom Thunder Strength<br />Via dell&apos;Acciaio 12, Milano</p>
               <p>
-                <a href="tel:+390200000000" className="link-line hover:text-white">+39 02 0000 0000</a>
+                <a href="tel:+393345351486" className="link-line hover:text-white">+39 334 535 1486</a>
               </p>
               <p>
                 <a href="mailto:info@thunderstrength.it" className="link-line hover:text-white">info@thunderstrength.it</a>

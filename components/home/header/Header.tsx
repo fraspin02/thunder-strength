@@ -159,7 +159,7 @@ export default function Header() {
           </ul>
         </nav>
         <div data-menu-item className="flex items-center justify-between gap-4 text-white/70">
-          <a href="tel:+390200000000" className="eyebrow whitespace-nowrap">+39 02 0000 0000</a>
+          <a href="tel:+393345351486" className="eyebrow whitespace-nowrap">+39 334 535 1486</a>
           <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
         </div>
       </div>

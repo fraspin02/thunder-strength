@@ -1,8 +1,8 @@
 import { formatPrice } from "@/data/products";
 import type { CartLine } from "@/components/providers/ShopProvider";
 
-// TODO: sostituire con il numero WhatsApp Business reale (formato internazionale, solo cifre, senza + né spazi)
-export const WHATSAPP_NUMBER = "390200000000";
+// Numero WhatsApp per i preventivi (formato internazionale, solo cifre, senza + né spazi)
+export const WHATSAPP_NUMBER = "393345351486";
 
 export function waLink(text: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
