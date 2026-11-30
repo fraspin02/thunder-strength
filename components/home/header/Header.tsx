@@ -4,17 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
+import { productLines } from "@/data/products";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 
 export const NAV = [
-  { label: "Prodotti", href: "/prodotti/" },
-  { label: "Linee", href: "#linee" },
-  { label: "Palestre & B2B", href: "#b2b" },
-  { label: "Showroom", href: "#showroom" },
-  { label: "Chi siamo", href: "#manifesto" },
+  ...productLines.map((l) => ({ label: l.name, href: `/linee/${l.slug}/` })),
+  { label: "Palestre", href: "#b2b" },
 ];
 
 export function IconSearch() {
@@ -81,7 +79,8 @@ export default function Header() {
     }
   }, [menuOpen, lock, unlock]);
 
-  const onHome = usePathname() === "/";
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   // Ancore (#linee…): in home scroll morbido, nelle altre pagine si torna alla home sull'ancora.
   const target = (href: string) => (href.startsWith("#") && !onHome ? `/${href}` : href);
   const go = (href: string) => (e: React.MouseEvent) => {
@@ -118,10 +117,10 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Principale" className="hidden lg:block">
-            <ul className="flex items-center gap-9">
+            <ul className="flex items-center gap-6 xl:gap-9">
               {NAV.map((n) => (
                 <li key={n.label}>
-                  <Link href={target(n.href)} onClick={go(n.href)} className="link-line font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-white/85 transition-colors hover:text-white">
+                  <Link href={target(n.href)} onClick={go(n.href)} aria-current={pathname === n.href ? "page" : undefined} className="link-line whitespace-nowrap font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] xl:text-[0.8rem] xl:tracking-[0.16em] text-white/85 transition-colors hover:text-white">
                     {n.label}
                   </Link>
                 </li>
@@ -155,7 +154,7 @@ export default function Header() {
           <ul className="space-y-1">
             {NAV.map((n, i) => (
               <li key={n.label} className="overflow-hidden">
-                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.6rem,12vw,5rem)] font-black uppercase italic leading-[0.95] text-white">
+                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.1rem,9.5vw,4.5rem)] font-black uppercase italic leading-[0.95] text-white">
                   <span className="eyebrow not-italic text-red-light">0{i + 1}</span>
                   {n.label}
                 </Link>
@@ -163,7 +162,7 @@ export default function Header() {
             ))}
           </ul>
         </nav>
-        <div data-menu-item className="flex items-center justify-between gap-4 text-white/70">
+        <div data-menu-item className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-white/70">
           <a href="tel:+393345351486" className="eyebrow whitespace-nowrap">+39 334 535 1486</a>
           <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
         </div>

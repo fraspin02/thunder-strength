@@ -158,7 +158,8 @@
   }
   .link-line:hover::after,
   .link-line:focus-visible::after,
-  .link-line[aria-current="true"]::after {
+  .link-line[aria-current="true"]::after,
+  .link-line[aria-current="page"]::after {
     transform: scaleX(1);
   }
 
