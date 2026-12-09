@@ -9,6 +9,8 @@ import { gsap, MM, SplitText, useGSAP, BOLT_ANGLE, padMasks } from "@/lib/gsap";
 // Quando il file esiste, impostare il percorso (es. "/video/hero.mp4"): su desktop verrà usato
 // con l'immagine hero come poster; su mobile e con connessione lenta resta l'immagine statica.
 const HERO_VIDEO: string | null = null;
+// Sottotitoli del visual (file WebVTT, es. "/video/hero.it.vtt"), da preparare col videomaker
+const HERO_CAPTIONS: string | null = null;
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -79,8 +81,9 @@ export default function Hero() {
               loop
               playsInline
               preload="none"
-              aria-hidden
-            />
+            >
+              {HERO_CAPTIONS && <track kind="subtitles" src={HERO_CAPTIONS} srcLang="it" label="Italiano" default />}
+            </video>
           )}
         </div>
         {/* Overlay scuro: più denso a sinistra dove sta il titolo */}
@@ -102,8 +105,8 @@ export default function Hero() {
           Attrezzature professionali progettate per durare una vita. Per palestre, studi e home gym senza compromessi.
         </p>
         <div data-hero-in data-hero-fade className="mt-9 flex flex-wrap gap-3 md:gap-4">
-          <MagneticButton href="#linee" variant="red" arrow>
-            Scopri le macchine
+          <MagneticButton href="#limited" variant="red" arrow>
+            Limited Edition
           </MagneticButton>
           <MagneticButton href="#b2b" variant="outline">
             Configura la tua palestra

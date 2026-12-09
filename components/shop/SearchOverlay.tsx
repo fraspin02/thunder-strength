@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
@@ -80,7 +80,7 @@ export default function SearchOverlay() {
             <li key={p.id}>
               <TransitionLink href={`/prodotti/${p.slug}`} onClick={() => setSearchOpen(false)} className="group flex items-center gap-4 rounded-[4px] bg-graphite p-3 transition-colors hover:bg-graphite-2">
                 <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[3px] bg-chassis">
-                  <Image src={p.images[0]} alt="" fill sizes="80px" className="object-contain p-1.5" />
+                  <ProductImage src={p.images[0]} alt={p.name} sizes="80px" className="object-contain p-1.5" />
                 </span>
                 <span>
                   <span className="block font-display font-extrabold uppercase italic text-white">{p.name}</span>

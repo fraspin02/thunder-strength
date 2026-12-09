@@ -3,15 +3,16 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { Product } from "@/data/products";
 
-export type CartLine = { product: Product; qty: number };
+/** option = scelta del cliente (es. colori della Limited Edition), parte della chiave della riga */
+export type CartLine = { key: string; product: Product; qty: number; option?: string };
 
 type ShopCtx = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (p: Product) => void;
-  setQty: (id: string, qty: number) => void;
-  remove: (id: string) => void;
+  add: (p: Product, option?: string) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   cartOpen: boolean;
   setCartOpen: (v: boolean) => void;
   searchOpen: boolean;
@@ -32,22 +33,21 @@ export default function ShopProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const add = useCallback((product: Product) => {
+  const add = useCallback((product: Product, option?: string) => {
+    const key = option ? `${product.id}|${option}` : product.id;
     setLines((prev) => {
-      const found = prev.find((l) => l.product.id === product.id);
-      if (found) return prev.map((l) => (l.product.id === product.id ? { ...l, qty: l.qty + 1 } : l));
-      return [...prev, { product, qty: 1 }];
+      const found = prev.find((l) => l.key === key);
+      if (found) return prev.map((l) => (l.key === key ? { ...l, qty: l.qty + 1 } : l));
+      return [...prev, { key, product, qty: 1, option }];
     });
     setCartOpen(true);
   }, []);
 
-  const setQty = useCallback((id: string, qty: number) => {
-    setLines((prev) =>
-      qty <= 0 ? prev.filter((l) => l.product.id !== id) : prev.map((l) => (l.product.id === id ? { ...l, qty } : l)),
-    );
+  const setQty = useCallback((key: string, qty: number) => {
+    setLines((prev) => (qty <= 0 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, qty } : l))));
   }, []);
 
-  const remove = useCallback((id: string) => setLines((prev) => prev.filter((l) => l.product.id !== id)), []);
+  const remove = useCallback((key: string) => setLines((prev) => prev.filter((l) => l.key !== key)), []);
 
   const value = useMemo<ShopCtx>(() => {
     const count = lines.reduce((s, l) => s + l.qty, 0);

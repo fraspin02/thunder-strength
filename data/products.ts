@@ -8,7 +8,7 @@ export type ProductSpecs = {
   materiale: string;
 };
 
-export type ProductBadge = "Nuovo" | "Pro" | "Best seller" | "B2B";
+export type ProductBadge = "Nuovo" | "Pro" | "Best seller" | "B2B" | "Limited Edition" | "Usato";
 
 export type Product = {
   id: string;
@@ -16,11 +16,14 @@ export type Product = {
   name: string;
   category: string;
   /** id della linea (ProductLine.id) per l'archivio filtrato */
-  line: string;
+  line?: string;
+  /** id della sottocategoria del menù (data/catalog.ts) */
+  sub: string;
   description: string;
   /** Prezzo in EUR (IVA inclusa). null se solo su richiesta */
   price: number | null;
   priceOnRequest: boolean;
+  /** vuoto = foto in arrivo (segnaposto) */
   images: string[];
   specs: ProductSpecs;
   badges: ProductBadge[];
@@ -52,6 +55,7 @@ export const products: Product[] = [
     line: "rack",
     description: "Il rack di punta THUNDER: montanti 80×80 mm, fori numerati ogni 5 cm, J-hook e braccia di sicurezza inclusi. Progettato per l'uso intensivo in palestra e per le home gym più esigenti.",
     slug: "power-rack-x1",
+    sub: "panche-rack",
     name: "Thunder Power Rack X1",
     category: "Rack & Power",
     price: 3490,
@@ -65,6 +69,7 @@ export const products: Product[] = [
     line: "panche",
     description: "Panca FID con schienale regolabile da -10° a 85° e seduta a tre posizioni. Ruote e maniglia per spostarla senza fatica.",
     slug: "panca-fid-regolabile",
+    sub: "panche-rack",
     name: "Panca FID Regolabile",
     category: "Panche",
     price: 890,
@@ -78,6 +83,7 @@ export const products: Product[] = [
     line: "cavi",
     description: "Doppio pacco pesi da 100 kg, pulegge regolabili su 20 posizioni e sbarra per trazioni integrata. La stazione cavi per le sale pesi professionali.",
     slug: "cable-crossover-dual",
+    sub: "carico-selezionabile",
     name: "Cable Crossover Dual Stack",
     category: "Cavi & Funzionale",
     price: null,
@@ -91,6 +97,7 @@ export const products: Product[] = [
     line: "isotoniche",
     description: "Chest press a dischi con bracci indipendenti e traiettoria convergente. Seduta e schienale regolabili per adattarsi a ogni corporatura.",
     slug: "chest-press-iso-lateral",
+    sub: "carico-libero",
     name: "Chest Press Iso-Lateral",
     category: "Isotoniche a dischi",
     price: 2790,
@@ -104,6 +111,7 @@ export const products: Product[] = [
     line: "rack",
     description: "Rastrelliera a due livelli con selle inclinate, per tenere in ordine una serie completa di manubri esagonali.",
     slug: "dumbbell-rack-2-tier",
+    sub: "panche-rack",
     name: "Rastrelliera Manubri 2 Livelli",
     category: "Accessori",
     price: 1190,
@@ -117,6 +125,7 @@ export const products: Product[] = [
     line: "rack",
     description: "Versione club del Power Rack X1, più alta e profonda, con piastre di ancoraggio a pavimento e accessori modulari. Configurabile su richiesta.",
     slug: "power-rack-x1-pro-b2b",
+    sub: "panche-rack",
     name: "Power Rack X1 — Linea Club",
     category: "Rack & Power",
     price: null,
@@ -125,9 +134,135 @@ export const products: Product[] = [
     specs: { peso: "214 kg", ingombro: "142 × 198 × 240 cm", caricoMax: "600 kg", materiale: "Acciaio 80×80 mm · 3 mm" },
     badges: ["B2B"],
   },
+  // LIMITED EDITION LINE: disponibilità e colori in data/limited.ts
+  // TODO: foto definitive (prompt Codex: images/limited/*.webp)
+  {
+    id: "p-le-pullover",
+    line: "isotoniche",
+    sub: "carico-libero",
+    slug: "pullover-machine-limited",
+    name: "Pullover Machine",
+    category: "Limited Edition",
+    description: "Rivisitazione della leggendaria pullover a camma della golden era: il movimento che isolava il gran dorsale come nessun manubrio sapeva fare. Prodotta a mano in serie numerata.",
+    price: null,
+    priceOnRequest: true,
+    images: ["/images/limited/pullover.webp"],
+    specs: { peso: "210 kg", ingombro: "160 × 140 × 175 cm", caricoMax: "200 kg", materiale: "Acciaio 80×80 mm · 3 mm" },
+    badges: ["Limited Edition"],
+  },
+  {
+    id: "p-le-hack",
+    line: "isotoniche",
+    sub: "carico-libero",
+    slug: "hack-squat-limited",
+    name: "Hack Squat",
+    category: "Limited Edition",
+    description: "L'hack squat a slitta dei primi anni 2000, ricostruito con guide lineari moderne e la stessa inclinazione dell'originale. Serie numerata.",
+    price: null,
+    priceOnRequest: true,
+    images: ["/images/limited/hack-squat.webp"],
+    specs: { peso: "290 kg", ingombro: "220 × 130 × 160 cm", caricoMax: "400 kg", materiale: "Acciaio 80×80 mm · 3 mm" },
+    badges: ["Limited Edition"],
+  },
+  {
+    id: "p-le-tbar",
+    line: "isotoniche",
+    sub: "carico-libero",
+    slug: "t-bar-row-limited",
+    name: "T-Bar Row",
+    category: "Limited Edition",
+    description: "Il rematore T-bar con appoggio petto che ha costruito le schiene degli anni '90, riproposto con rifiniture artigianali. Serie numerata.",
+    price: null,
+    priceOnRequest: true,
+    images: ["/images/limited/t-bar-row.webp"],
+    specs: { peso: "130 kg", ingombro: "190 × 90 × 110 cm", caricoMax: "250 kg", materiale: "Acciaio 60×60 mm · 3 mm" },
+    badges: ["Limited Edition"],
+  },
+
+  // ESEMPIO: prodotti segnaposto (senza foto) per popolare le categorie del menù
+  {
+    id: "p-ex-legpress-used",
+    sub: "macchine-usato",
+    slug: "leg-press-45-usata",
+    name: "Leg Press 45° — Usato",
+    category: "Usato ricondizionato",
+    description: "Leg press 45° usata, revisionata dai nostri tecnici: cuscinetti e imbottiture nuovi, telaio riverniciato.",
+    price: null,
+    priceOnRequest: true,
+    images: [],
+    specs: { peso: "320 kg", ingombro: "230 × 160 × 150 cm", caricoMax: "500 kg", materiale: "Acciaio verniciato" },
+    badges: ["Usato"],
+  },
+  {
+    id: "p-ex-barbell",
+    sub: "bilancieri",
+    slug: "bilanciere-olimpico-20kg",
+    name: "Bilanciere Olimpico 20 kg",
+    category: "Bilancieri",
+    description: "Bilanciere olimpico da 220 cm con boccole su cuscinetti, zigrinatura media e carico massimo di 700 kg.",
+    price: 320,
+    priceOnRequest: false,
+    images: [],
+    specs: { peso: "20 kg", ingombro: "220 cm · Ø 28 mm", caricoMax: "700 kg", materiale: "Acciaio cromato" },
+    badges: [],
+  },
+  {
+    id: "p-ex-dumbbells",
+    sub: "manubri",
+    slug: "serie-manubri-esagonali",
+    name: "Serie Manubri Esagonali 2,5–30 kg",
+    category: "Manubri",
+    description: "Serie completa di manubri esagonali gommati con impugnatura cromata zigrinata, a passi di 2,5 kg.",
+    price: null,
+    priceOnRequest: true,
+    images: [],
+    specs: { peso: "390 kg (serie)", ingombro: "12 coppie", caricoMax: "—", materiale: "Ghisa gommata · acciaio" },
+    badges: [],
+  },
+  {
+    id: "p-ex-plates",
+    sub: "dischi",
+    slug: "dischi-olimpici-ghisa",
+    name: "Dischi Olimpici in Ghisa",
+    category: "Pesi a disco",
+    description: "Dischi olimpici in ghisa verniciata con foro da 50 mm, da 1,25 a 25 kg.",
+    price: null,
+    priceOnRequest: true,
+    images: [],
+    specs: { peso: "1,25–25 kg", ingombro: "Foro 50 mm", caricoMax: "—", materiale: "Ghisa verniciata" },
+    badges: [],
+  },
+  {
+    id: "p-ex-treadmill",
+    sub: "cardio-nuovo",
+    slug: "tapis-roulant-pro",
+    name: "Tapis Roulant Pro",
+    category: "Cardio",
+    description: "Tapis roulant professionale con motore AC da 4 CV, velocità fino a 22 km/h e inclinazione fino al 15%.",
+    price: null,
+    priceOnRequest: true,
+    images: [],
+    specs: { peso: "180 kg", ingombro: "210 × 90 × 160 cm", caricoMax: "180 kg (utente)", materiale: "Acciaio · alluminio" },
+    badges: ["Nuovo"],
+  },
+  {
+    id: "p-ex-bike-used",
+    sub: "cardio-usato",
+    slug: "bike-verticale-usata",
+    name: "Bike Verticale — Usato",
+    category: "Cardio usato",
+    description: "Bike verticale professionale usata, revisionata e con elettronica testata.",
+    price: null,
+    priceOnRequest: true,
+    images: [],
+    specs: { peso: "75 kg", ingombro: "110 × 60 × 145 cm", caricoMax: "150 kg (utente)", materiale: "Acciaio verniciato" },
+    badges: ["Usato"],
+  },
 ];
 
-export const bestSellers = () => products;
+export const bestSellers = () => products.filter((p) => p.images.length && p.category !== "Limited Edition");
+/** Prodotti di una macro-categoria o sottocategoria del menù (data/catalog.ts) */
+export const productsBySubs = (subIds: string[]) => products.filter((p) => subIds.includes(p.sub));
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 export const getLine = (slug: string) => productLines.find((l) => l.slug === slug);
 export const lineOf = (p: Product) => productLines.find((l) => l.id === p.line);

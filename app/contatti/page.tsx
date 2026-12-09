@@ -1,7 +1,8 @@
 import PageChrome from "@/components/layout/PageChrome";
 import ContactForm from "@/components/shop/ContactForm";
 import IconWhatsApp from "@/components/ui/IconWhatsApp";
-import { CONTACT_EMAIL, PHONE_DISPLAY, PHONE_TEL, waLink } from "@/lib/whatsapp";
+import { SITE } from "@/data/site";
+import { CONTACT_EMAIL, waLink } from "@/lib/whatsapp";
 
 export const metadata = { title: "Contatti — THUNDER STRENGTH" };
 
@@ -28,12 +29,22 @@ export default function ContactPage() {
             <dl className="mt-12 divide-y divide-white/10 border-y border-white/10">
               <div className="flex items-baseline justify-between gap-6 py-5">
                 <dt className="eyebrow text-[0.62rem]">Telefono</dt>
-                <dd><a href={`tel:${PHONE_TEL}`} className="link-line text-white">{PHONE_DISPLAY}</a></dd>
+                <dd className="flex flex-col items-end gap-1">
+                  {SITE.phones.map((ph) => (
+                    <a key={ph.tel} href={`tel:${ph.tel}`} className="link-line text-white">{ph.display}</a>
+                  ))}
+                </dd>
               </div>
               <div className="flex items-baseline justify-between gap-6 py-5">
                 <dt className="eyebrow text-[0.62rem]">Email</dt>
                 <dd><a href={`mailto:${CONTACT_EMAIL}`} className="link-line text-white">{CONTACT_EMAIL}</a></dd>
               </div>
+              {SITE.instagram && (
+                <div className="flex items-baseline justify-between gap-6 py-5">
+                  <dt className="eyebrow text-[0.62rem]">Instagram</dt>
+                  <dd><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="link-line text-white">Seguici</a></dd>
+                </div>
+              )}
             </dl>
           </aside>
 

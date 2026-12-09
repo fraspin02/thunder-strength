@@ -4,15 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
-import { productLines } from "@/data/products";
+import { categories } from "@/data/catalog";
+import { SITE } from "@/data/site";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 
-export const NAV = [
-  ...productLines.map((l) => ({ label: l.name, href: `/linee/${l.slug}/` })),
-  { label: "Palestre", href: "#b2b" },
+type NavItem = { label: string; short?: string; href: string; children?: { label: string; href: string }[] };
+
+// Menù principale (struttura come gymleco.it): categorie con tendina + pagine istituzionali
+export const NAV: NavItem[] = [
+  ...categories.map((c) => ({
+    label: c.name,
+    short: c.short,
+    href: `/categoria/${c.slug}/`,
+    children: c.subs.map((s) => ({ label: s.name, href: `/categoria/${s.slug}/` })),
+  })),
+  { label: "Limited Edition", href: "/limited-edition/" },
+  { label: "Prova i nostri prodotti", short: "Prova i prodotti", href: "/prova-i-nostri-prodotti/" },
+  { label: "Chi siamo", href: "/chi-siamo/", children: [{ label: "Realizzazioni", href: "/realizzazioni/" }] },
   { label: "Contatti", href: "/contatti/" },
 ];
 
@@ -118,12 +129,30 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Principale" className="hidden xl:block">
-            <ul className="flex items-center gap-7 2xl:gap-9">
+            <ul className="flex items-center gap-6 2xl:gap-8">
               {NAV.map((n) => (
-                <li key={n.label}>
-                  <Link href={target(n.href)} onClick={go(n.href)} aria-current={pathname === n.href ? "page" : undefined} className="link-line whitespace-nowrap font-display text-[0.78rem] font-semibold uppercase tracking-[0.15em] text-white/85 transition-colors hover:text-white">
-                    {n.label}
+                <li key={n.label} className="group relative">
+                  <Link href={target(n.href)} onClick={go(n.href)} aria-current={pathname === n.href ? "page" : undefined} className="link-line flex items-center gap-1.5 whitespace-nowrap py-3 font-display text-[0.74rem] font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-white">
+                    {n.short ?? n.label}
+                    {n.children && (
+                      <svg viewBox="0 0 10 6" className="h-1.5 w-2.5 opacity-60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                        <path d="m1 1 4 4 4-4" />
+                      </svg>
+                    )}
                   </Link>
+                  {n.children && (
+                    <div className="invisible absolute left-1/2 top-full -translate-x-1/2 pt-2 opacity-0 transition-[opacity,visibility] duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <ul className="min-w-[15rem] border border-white/10 bg-chassis/95 py-2 backdrop-blur-md">
+                        {n.children.map((c) => (
+                          <li key={c.href}>
+                            <Link href={c.href} aria-current={pathname === c.href ? "page" : undefined} className="block whitespace-nowrap px-5 py-2.5 text-[0.82rem] text-white/75 transition-colors hover:bg-white/5 hover:text-white">
+                              {c.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -149,22 +178,33 @@ export default function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="stripes fixed inset-0 z-[45] hidden flex-col justify-between bg-chassis px-gutter pb-28 pt-28 xl:!hidden"
+        className="stripes fixed inset-0 z-[45] hidden flex-col justify-between gap-10 overflow-y-auto bg-chassis px-gutter pb-16 pt-28 xl:!hidden" data-lenis-prevent
       >
         <nav aria-label="Menu mobile">
-          <ul className="space-y-1">
+          <ul className="space-y-4">
             {NAV.map((n, i) => (
               <li key={n.label} className="overflow-hidden">
-                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-1 font-display text-[clamp(2.1rem,9.5vw,4.5rem)] font-black uppercase italic leading-[0.95] text-white">
+                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-0.5 font-display text-[clamp(1.5rem,6.5vw,3rem)] font-black uppercase italic leading-[0.95] text-white">
                   <span className="eyebrow not-italic text-red-light">0{i + 1}</span>
                   {n.label}
                 </Link>
+                {n.children && (
+                  <ul data-menu-item className="mt-2 flex flex-wrap gap-x-5 gap-y-1 pl-10">
+                    {n.children.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} onClick={() => setMenuOpen(false)} className="text-sm text-white/65 hover:text-white">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
         </nav>
         <div data-menu-item className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-white/70">
-          <a href="tel:+393345351486" className="eyebrow whitespace-nowrap">+39 334 535 1486</a>
+          <a href={`tel:${SITE.phones[0].tel}`} className="eyebrow whitespace-nowrap">{SITE.phones[0].display}</a>
           <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
         </div>
       </div>

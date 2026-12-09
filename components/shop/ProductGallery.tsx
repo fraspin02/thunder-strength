@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import Placeholder from "@/components/ui/Placeholder";
 
 /** Galleria scheda prodotto: immagine principale + miniature. */
 export default function ProductGallery({ images, name }: { images: string[]; name: string }) {
@@ -9,6 +10,7 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-square overflow-hidden rounded-[4px] bg-graphite">
+        {!images.length && <Placeholder label={name} />}
         {images.map((src, i) => (
           <Image
             key={src}

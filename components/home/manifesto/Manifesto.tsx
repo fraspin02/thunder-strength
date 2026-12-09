@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useReveal } from "@/hooks/useReveal";
 import { gsap, MM, useGSAP } from "@/lib/gsap";
 
+// count: numero animato; senza count il valore è testo fisso
 const STATS = [
-  { value: "10", suffix: "", label: "Anni di garanzia" },
-  { value: "3", suffix: " mm", label: "Spessore acciaio" },
-  { value: "500", suffix: " kg", label: "Carico massimo" },
+  { value: "30", suffix: "+", label: "Anni di esperienza", count: true },
+  { value: "Sofia", suffix: "", label: "Produzione e assemblaggio" },
+  { value: "Italia", suffix: "", label: "Rifinitura e design" },
 ];
 
 /** Chi siamo: foto in parallasse, testo sull'azienda e tre numeri. */
@@ -54,22 +56,28 @@ export default function Manifesto() {
             <span className="h-px w-10 bg-red" aria-hidden /> Chi siamo
           </p>
           <h2 id="about-title" className="h-display text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.92]" data-reveal="lines">
-            Un marchio nuovo, <span className="text-red">nato per durare</span>
+            Thunder Strength <span className="text-red">gym equipment</span>
           </h2>
           <div className="mt-8 max-w-xl space-y-4 leading-relaxed text-steel-light" data-reveal="fade">
             <p>
-              THUNDER STRENGTH è un marchio nuovo, nato per portare in palestre, studi e home gym attrezzature per la forza senza
-              compromessi: rack, panche, macchine isotoniche e stazioni cavi.
+              Nasce dall&apos;incontro di due professionisti con oltre 30 anni di esperienza nel bodybuilding e nella vendita
+              internazionale di attrezzature per il bodybuilding e il fitness.
             </p>
-            <p>Telai in acciaio da 3 mm, saldature robotizzate e verniciatura a polvere: ogni macchina è progettata per reggere anni di carichi pesanti.</p>
+            <p>
+              I nostri macchinari sono prodotti e assemblati a Sofia, in Bulgaria, e rifiniti in Italia, per dare quel tocco di design
+              esclusivo che solo il made in Italy può offrire.
+            </p>
+            <Link href="/chi-siamo/" className="link-line eyebrow inline-block pt-2 text-white">
+              La nostra storia
+            </Link>
           </div>
 
           <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
             {STATS.map((s) => (
               <div key={s.label} className="flex flex-col-reverse gap-2">
                 <dt className="eyebrow text-[0.6rem] leading-snug">{s.label}</dt>
-                <dd className="h-display whitespace-nowrap text-[clamp(2rem,4vw,3.5rem)] leading-none">
-                  <span data-count={s.value}>{s.value}</span>
+                <dd className={`h-display whitespace-nowrap leading-none ${s.count ? "text-[clamp(2rem,4vw,3.5rem)]" : "text-[clamp(1.5rem,3vw,2.6rem)]"}`}>
+                  <span data-count={s.count ? s.value : undefined}>{s.value}</span>
                   <span className="text-red">{s.suffix}</span>
                 </dd>
               </div>

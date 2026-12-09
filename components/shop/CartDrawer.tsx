@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { useEffect, useRef } from "react";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
@@ -66,23 +66,24 @@ export default function CartDrawer() {
             </div>
           ) : (
             <ul className="space-y-6">
-              {lines.map(({ product: p, qty }) => (
-                <li key={p.id} data-line className="flex gap-4">
+              {lines.map(({ key, product: p, qty, option }) => (
+                <li key={key} data-line className="flex gap-4">
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[4px] bg-chassis">
-                    <Image src={p.images[0]} alt="" fill sizes="96px" className="object-contain p-2" />
+                    <ProductImage src={p.images[0]} alt={p.name} sizes="96px" className="object-contain p-2" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <p className="eyebrow text-[0.58rem]">{p.category}</p>
                     <p className="mt-1 font-display font-extrabold uppercase italic leading-tight text-white">{p.name}</p>
+                    {option && <p className="mt-1 text-xs text-steel-light">{option}</p>}
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="flex items-center rounded-full border border-white/15">
-                        <button type="button" onClick={() => setQty(p.id, qty - 1)} className="h-8 w-8 text-white" aria-label={`Diminuisci quantità di ${p.name}`}>−</button>
+                        <button type="button" onClick={() => setQty(key, qty - 1)} className="h-8 w-8 text-white" aria-label={`Diminuisci quantità di ${p.name}`}>−</button>
                         <span className="w-6 text-center text-white" aria-live="polite">{qty}</span>
-                        <button type="button" onClick={() => setQty(p.id, qty + 1)} className="h-8 w-8 text-white" aria-label={`Aumenta quantità di ${p.name}`}>+</button>
+                        <button type="button" onClick={() => setQty(key, qty + 1)} className="h-8 w-8 text-white" aria-label={`Aumenta quantità di ${p.name}`}>+</button>
                       </div>
                       <p className="font-display font-bold text-white">{p.price && !p.priceOnRequest ? formatPrice(p.price * qty) : <span className="text-xs font-semibold text-steel-light">Su richiesta</span>}</p>
                     </div>
-                    <button type="button" onClick={() => remove(p.id)} className="mt-2 self-start text-xs underline-offset-4 hover:text-white hover:underline">
+                    <button type="button" onClick={() => remove(key)} className="mt-2 self-start text-xs underline-offset-4 hover:text-white hover:underline">
                       Rimuovi
                     </button>
                   </div>

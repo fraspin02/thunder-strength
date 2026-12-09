@@ -1,14 +1,37 @@
+import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import { Star } from "@/components/brand/Bolt";
+import { categories } from "@/data/catalog";
+import { SITE } from "@/data/site";
+import { waLink } from "@/lib/whatsapp";
 
-const COLS = [
-  { title: "Prodotti", links: ["Rack & Power", "Panche", "Isotoniche", "Cavi & Funzionale", "Cardio", "Accessori"] },
-  { title: "Assistenza", links: ["Spedizioni", "Resi", "Garanzia", "Manuali", "Ricambi", "FAQ"] },
-  { title: "Azienda", links: ["Chi siamo", "Palestre & B2B", "Progetti", "Lavora con noi", "Stampa"] },
+// TODO: pagine Assistenza (spedizioni, garanzia, manuali…) ancora da creare
+const COLS: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "Prodotti",
+    links: [
+      ...categories.map((c) => ({ label: c.name, href: `/categoria/${c.slug}/` })),
+      { label: "Limited Edition", href: "/limited-edition/" },
+      { label: "Tutti i prodotti", href: "/prodotti/" },
+    ],
+  },
+  { title: "Assistenza", links: ["Spedizioni", "Resi", "Garanzia", "Manuali", "Ricambi", "FAQ"].map((l) => ({ label: l, href: "#" })) },
+  {
+    title: "Azienda",
+    links: [
+      { label: "Chi siamo", href: "/chi-siamo/" },
+      { label: "Realizzazioni", href: "/realizzazioni/" },
+      { label: "Prova i nostri prodotti", href: "/prova-i-nostri-prodotti/" },
+      { label: "Contatti", href: "/contatti/" },
+    ],
+  },
 ];
 
 const PAYMENTS = ["Visa", "Mastercard", "Amex", "PayPal", "Apple Pay", "Bonifico", "Rate"];
-const SOCIAL = ["Instagram", "YouTube", "LinkedIn", "Facebook"];
+const SOCIAL = [
+  ...(SITE.instagram ? [{ label: "Instagram", href: SITE.instagram }] : []),
+  { label: "WhatsApp", href: waLink("Ciao THUNDER STRENGTH, vorrei informazioni.") },
+];
 
 export default function Footer() {
   return (
@@ -24,27 +47,27 @@ export default function Footer() {
               <h2 className="eyebrow mb-5 text-white">{c.title}</h2>
               <ul className="space-y-3">
                 {c.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="link-line transition-colors hover:text-white">
-                      {l}
-                    </a>
+                  <li key={l.label}>
+                    <Link href={l.href} className="link-line transition-colors hover:text-white">
+                      {l.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
             </nav>
           ))}
           <div id="contatti">
-            <h2 className="eyebrow mb-5 text-white">Contatti & showroom</h2>
-            {/* TODO: inserire indirizzo, telefono ed email reali */}
+            <h2 className="eyebrow mb-5 text-white">Contatti</h2>
             <address className="space-y-3 not-italic leading-relaxed">
-              <p>Showroom Thunder Strength<br />Via dell&apos;Acciaio 12, Milano</p>
+              {SITE.phones.map((ph) => (
+                <p key={ph.tel}>
+                  <a href={`tel:${ph.tel}`} className="link-line hover:text-white">{ph.display}</a>
+                </p>
+              ))}
               <p>
-                <a href="tel:+393345351486" className="link-line hover:text-white">+39 334 535 1486</a>
+                <a href={`mailto:${SITE.email}`} className="link-line hover:text-white">{SITE.email}</a>
               </p>
-              <p>
-                <a href="mailto:info@thunderstrength.it" className="link-line hover:text-white">info@thunderstrength.it</a>
-              </p>
-              <p>Lun–Sab · 9:00–19:00, su appuntamento</p>
+              <p>Produzione: {SITE.production.place}<br />Rifinitura: {SITE.production.finishing}</p>
             </address>
           </div>
         </div>
@@ -72,9 +95,9 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} Thunder Strength S.r.l. · P.IVA 00000000000 · <a href="#" className="hover:text-white">Privacy</a> · <a href="#" className="hover:text-white">Cookie</a> · <a href="#" className="hover:text-white">Termini di vendita</a></p>
           <ul className="flex gap-6">
             {SOCIAL.map((s) => (
-              <li key={s}>
-                <a href="#" className="link-line eyebrow text-[0.62rem] hover:text-white">
-                  {s}
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-line eyebrow text-[0.62rem] hover:text-white">
+                  {s.label}
                 </a>
               </li>
             ))}

@@ -4,7 +4,11 @@ import PageChrome from "@/components/layout/PageChrome";
 import ProductActions from "@/components/shop/ProductActions";
 import ProductGallery from "@/components/shop/ProductGallery";
 import ProductTile from "@/components/shop/ProductTile";
-import { formatPrice, getProduct, lineOf, products } from "@/data/products";
+import LimitedActions from "@/components/limited/LimitedActions";
+import StatusBadge from "@/components/limited/StatusBadge";
+import { categoryOfSub, getSub } from "@/data/catalog";
+import { limitedItems } from "@/data/limited";
+import { formatPrice, getProduct, products } from "@/data/products";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -22,9 +26,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const p = getProduct(slug);
   if (!p) notFound();
-  const line = lineOf(p);
-  const sameLine = products.filter((x) => x.id !== p.id && x.line === p.line);
-  const related = [...sameLine, ...products.filter((x) => x.id !== p.id && x.line !== p.line)].slice(0, 3);
+  const cat = categoryOfSub(p.sub);
+  const sub = getSub(p.sub);
+  const limited = limitedItems.find((l) => l.slug === p.slug);
+  const sameLine = products.filter((x) => x.id !== p.id && x.sub === p.sub);
+  const related = [...sameLine, ...products.filter((x) => x.id !== p.id && x.sub !== p.sub && x.images.length)].slice(0, 3);
   const onRequest = p.priceOnRequest || p.price === null;
 
   return (
@@ -34,13 +40,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ol className="flex flex-wrap items-center gap-2">
             <li><Link href="/" className="hover:text-white">Home</Link></li>
             <li aria-hidden>/</li>
-            <li><Link href="/prodotti/" className="hover:text-white">Prodotti</Link></li>
-            {line && (
+            {cat && (
               <>
+                <li><Link href={`/categoria/${cat.slug}/`} className="hover:text-white">{cat.name}</Link></li>
                 <li aria-hidden>/</li>
-                <li><Link href={`/linee/${line.slug}/`} className="hover:text-white">{line.name}</Link></li>
               </>
             )}
+            {sub && <li><Link href={`/categoria/${sub.slug}/`} className="hover:text-white">{sub.name}</Link></li>}
             <li aria-hidden>/</li>
             <li aria-current="page" className="text-white">{p.name}</li>
           </ol>
@@ -57,6 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {p.badges.map((b) => (
                   <span key={b} className={b === "Nuovo" ? "plate plate--red" : "plate"}>{b}</span>
                 ))}
+                {limited && <StatusBadge status={limited.status} />}
               </div>
               <p className="eyebrow mt-6">{p.category}</p>
               <h1 className="h-display mt-3 text-[clamp(2.4rem,5vw,4.25rem)] leading-[0.92]">{p.name}</h1>
@@ -69,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p className="mt-6 leading-relaxed text-steel-light">{p.description}</p>
 
               <div className="mt-8">
-                <ProductActions p={p} />
+                {limited ? <LimitedActions p={p} item={limited} /> : <ProductActions p={p} />}
               </div>
 
               <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-steel-light">
@@ -99,8 +106,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {related.length > 0 && (
           <section aria-labelledby="related-title" className="mt-section">
             <div className="flex items-end justify-between gap-6">
-              <h2 id="related-title" className="h-display text-title">{sameLine.length ? "Dalla stessa linea" : "Potrebbe interessarti"}</h2>
-              <Link href={line ? `/linee/${line.slug}/` : "/prodotti/"} className="link-line eyebrow shrink-0 text-white">Vedi tutti</Link>
+              <h2 id="related-title" className="h-display text-title">{sameLine.length ? "Dalla stessa categoria" : "Potrebbe interessarti"}</h2>
+              <Link href={sub ? `/categoria/${sub.slug}/` : "/prodotti/"} className="link-line eyebrow shrink-0 text-white">Vedi tutti</Link>
             </div>
             <div className="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
               {related.map((r) => (

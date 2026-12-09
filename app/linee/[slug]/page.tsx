@@ -19,7 +19,16 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
   if (!line) notFound();
   return (
     <PageChrome>
-      <Archive line={line} items={productsByLine(line.id)} />
+      <Archive
+        title={line.name}
+        intro={line.intro}
+        crumbs={[{ label: "Prodotti", href: "/prodotti/" }, { label: line.name }]}
+        filters={[
+          { label: "Tutti", href: "/prodotti/", active: false },
+          ...productLines.map((l) => ({ label: l.name, href: `/linee/${l.slug}/`, active: l.id === line.id })),
+        ]}
+        items={productsByLine(line.id)}
+      />
     </PageChrome>
   );
 }

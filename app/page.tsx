@@ -1,5 +1,6 @@
 import Header from "@/components/home/header/Header";
 import Hero from "@/components/home/hero/Hero";
+import LimitedLine from "@/components/home/limited/LimitedLine";
 import Manifesto from "@/components/home/manifesto/Manifesto";
 import ProductLines from "@/components/home/lines/ProductLines";
 import Flagship from "@/components/home/flagship/Flagship";
@@ -20,6 +21,7 @@ export default function HomePage() {
       <Header />
       <main id="main">
         <Hero />
+        <LimitedLine />
         <Manifesto />
         <ProductLines />
         <Flagship />

@@ -1,20 +1,21 @@
 "use client";
 
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { useShop } from "@/components/providers/ShopProvider";
 import TransitionLink from "@/components/ui/TransitionLink";
+import { limitedItems } from "@/data/limited";
 import { formatPrice, type Product } from "@/data/products";
 
 /** Card prodotto per archivio e "potrebbe interessarti". */
 export default function ProductTile({ p, priority = false }: { p: Product; priority?: boolean }) {
   const { add } = useShop();
+  const limited = limitedItems.some((l) => l.slug === p.slug);
   return (
     <article className="group flex flex-col">
       <TransitionLink href={`/prodotti/${p.slug}`} data-cursor="VEDI" className="relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-graphite">
-        <Image
+        <ProductImage
           src={p.images[0]}
           alt={`${p.name} — ${p.category}`}
-          fill
           priority={priority}
           sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 100vw"
           className="object-cover transition-transform duration-[1400ms] ease-expo-out group-hover:scale-[1.05]"
@@ -40,9 +41,15 @@ export default function ProductTile({ p, priority = false }: { p: Product; prior
           {p.priceOnRequest || p.price === null ? <span className="text-sm font-semibold tracking-wide text-steel-light">Su richiesta</span> : formatPrice(p.price)}
         </p>
       </div>
-      <button type="button" onClick={() => add(p)} className="btn btn-outline mt-4 w-full !py-3 text-xs" aria-label={`Aggiungi ${p.name} al carrello`}>
-        Aggiungi al carrello
-      </button>
+      {limited ? (
+        <TransitionLink href={`/prodotti/${p.slug}`} className="btn btn-outline mt-4 w-full !py-3 text-xs">
+          Scegli i colori
+        </TransitionLink>
+      ) : (
+        <button type="button" onClick={() => add(p)} className="btn btn-outline mt-4 w-full !py-3 text-xs" aria-label={`Aggiungi ${p.name} al carrello`}>
+          Aggiungi al carrello
+        </button>
+      )}
     </article>
   );
 }
