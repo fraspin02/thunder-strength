@@ -49,6 +49,7 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openSub, setOpenSub] = useState<string | null>(null);
   const { count, setCartOpen, setSearchOpen } = useShop();
   const { lock, unlock, scrollTo } = useSmoothScroll();
 
@@ -65,7 +66,7 @@ export default function Header() {
     { scope: ref },
   );
 
-  // Menu mobile fullscreen con voci che entrano sfalsate
+  // Menu mobile: pannello scuro a tutto schermo, apertura in dissolvenza
   useEffect(() => {
     const m = menuRef.current;
     if (!m) return;
@@ -73,12 +74,7 @@ export default function Header() {
     if (menuOpen) {
       lock();
       gsap.set(m, { display: "flex" });
-      gsap.fromTo(m, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: reduce ? 0 : 0.7, ease: "expo.inOut" });
-      gsap.fromTo(
-        m.querySelectorAll("[data-menu-item]"),
-        { yPercent: reduce ? 0 : 110, rotation: reduce ? 0 : 6, autoAlpha: reduce ? 0 : 1 },
-        { yPercent: 0, rotation: 0, autoAlpha: 1, duration: reduce ? 0.3 : 0.9, ease: "expo.out", stagger: 0.07, delay: reduce ? 0 : 0.25 },
-      );
+      gsap.fromTo(m, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0 : 0.25, ease: "power1.out" });
       m.querySelector<HTMLElement>("a")?.focus();
       const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
       window.addEventListener("keydown", onKey);
@@ -87,7 +83,8 @@ export default function Header() {
         unlock();
       };
     } else if (m.style.display === "flex") {
-      gsap.to(m, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)", duration: reduce ? 0 : 0.6, ease: "expo.inOut", onComplete: () => { gsap.set(m, { display: "none" }); } });
+      setOpenSub(null);
+      gsap.to(m, { autoAlpha: 0, duration: reduce ? 0 : 0.2, ease: "power1.in", onComplete: () => { gsap.set(m, { display: "none" }); } });
     }
   }, [menuOpen, lock, unlock]);
 
@@ -178,32 +175,50 @@ export default function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="stripes fixed inset-0 z-[45] hidden flex-col justify-between gap-10 overflow-y-auto bg-chassis px-gutter pb-16 pt-28 xl:!hidden" data-lenis-prevent
+        className="fixed inset-0 z-[45] hidden flex-col justify-between gap-10 overflow-y-auto bg-chassis px-gutter pb-10 pt-24 xl:!hidden"
+        data-lenis-prevent
       >
         <nav aria-label="Menu mobile">
-          <ul className="space-y-4">
-            {NAV.map((n, i) => (
-              <li key={n.label} className="overflow-hidden">
-                <Link data-menu-item href={target(n.href)} onClick={go(n.href)} className="flex items-baseline gap-4 py-0.5 font-display text-[clamp(1.5rem,6.5vw,3rem)] font-black uppercase italic leading-[0.95] text-white">
-                  <span className="eyebrow not-italic text-red-light">0{i + 1}</span>
-                  {n.label}
-                </Link>
-                {n.children && (
-                  <ul data-menu-item className="mt-2 flex flex-wrap gap-x-5 gap-y-1 pl-10">
-                    {n.children.map((c) => (
-                      <li key={c.href}>
-                        <Link href={c.href} onClick={() => setMenuOpen(false)} className="text-sm text-white/65 hover:text-white">
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+          <ul className="border-t border-white/10">
+            {NAV.map((n) => {
+              const open = openSub === n.label;
+              return (
+                <li key={n.label} className="border-b border-white/10">
+                  <div className="flex items-center justify-between">
+                    <Link href={target(n.href)} onClick={go(n.href)} className="flex-1 py-4 font-display text-[0.95rem] font-semibold uppercase tracking-[0.12em] text-white">
+                      {n.label}
+                    </Link>
+                    {n.children && (
+                      <button
+                        type="button"
+                        onClick={() => setOpenSub(open ? null : n.label)}
+                        aria-expanded={open}
+                        aria-label={`${open ? "Chiudi" : "Apri"} ${n.label}`}
+                        className="-mr-2.5 grid h-11 w-11 place-items-center text-white/70"
+                      >
+                        <svg viewBox="0 0 10 6" className={`h-2 w-3 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                          <path d="m1 1 4 4 4-4" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                  {n.children && open && (
+                    <ul className="pb-3">
+                      {n.children.map((c) => (
+                        <li key={c.href}>
+                          <Link href={c.href} onClick={() => setMenuOpen(false)} className="block py-2.5 pl-4 text-sm text-white/70 hover:text-white">
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
-        <div data-menu-item className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-white/70">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-white/70">
           <a href={`tel:${SITE.phones[0].tel}`} className="eyebrow whitespace-nowrap">{SITE.phones[0].display}</a>
           <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
         </div>

@@ -108,8 +108,8 @@ export default function Hero() {
           <MagneticButton href="#limited" variant="red" arrow>
             Limited Edition
           </MagneticButton>
-          <MagneticButton href="#b2b" variant="outline">
-            Configura la tua palestra
+          <MagneticButton href="/prodotti/" variant="outline">
+            Scopri i prodotti
           </MagneticButton>
         </div>
       </div>

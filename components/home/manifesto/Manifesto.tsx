@@ -67,9 +67,11 @@ export default function Manifesto() {
               I nostri macchinari sono prodotti e assemblati a Sofia, in Bulgaria, e rifiniti in Italia, per dare quel tocco di design
               esclusivo che solo il made in Italy può offrire.
             </p>
-            <Link href="/chi-siamo/" className="link-line eyebrow inline-block pt-2 text-white">
-              La nostra storia
-            </Link>
+            <div className="pt-4">
+              <Link href="/chi-siamo/" className="btn btn-outline">
+                Scopri chi siamo
+              </Link>
+            </div>
           </div>
 
           <dl className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
