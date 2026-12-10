@@ -5,11 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
 import { categories } from "@/data/catalog";
-import { SITE } from "@/data/site";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { B2B_MESSAGE, waLink } from "@/lib/whatsapp";
 
 type NavItem = { label: string; short?: string; href: string; children?: { label: string; href: string }[] };
 
@@ -218,10 +216,6 @@ export default function Header() {
             })}
           </ul>
         </nav>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-white/70">
-          <a href={`tel:${SITE.phones[0].tel}`} className="eyebrow whitespace-nowrap">{SITE.phones[0].display}</a>
-          <a href={waLink(B2B_MESSAGE)} target="_blank" rel="noopener noreferrer" className="eyebrow whitespace-nowrap text-red-light">Preventivo WhatsApp</a>
-        </div>
       </div>
     </>
   );
