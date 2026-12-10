@@ -94,12 +94,6 @@ export default function CartDrawer() {
         </div>
 
         <div className="space-y-4 border-t border-white/10 p-6">
-          <ul className="grid grid-cols-2 gap-2 text-xs text-steel-light">
-            <li>★ Spedizione e montaggio inclusi</li>
-            <li>★ Garanzia 10 anni</li>
-            <li>★ Pagamento a rate</li>
-            <li>★ Consulenza gratuita</li>
-          </ul>
           <div className="flex items-baseline justify-between">
             <span className="eyebrow">Totale indicativo</span>
             <span className="h-display text-3xl">{formatPrice(subtotal)}</span>
