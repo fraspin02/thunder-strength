@@ -1,7 +1,8 @@
 // Categorie del menù principale (macro-categorie con sottocategorie).
 // Ogni prodotto in data/products.ts indica la sua sottocategoria nel campo `sub`.
 
-export type SubCategory = { id: string; name: string; slug: string; intro: string };
+/** image: foto del riquadro nella pagina di categoria (se assente si usa la prima foto prodotto) */
+export type SubCategory = { id: string; name: string; slug: string; intro: string; image?: string };
 export type Category = {
   id: string;
   name: string;

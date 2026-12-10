@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import PageChrome from "@/components/layout/PageChrome";
 import Archive from "@/components/shop/Archive";
+import CategoryHub from "@/components/shop/CategoryHub";
 import { allCategorySlugs, findCategory } from "@/data/catalog";
 import { productsBySubs } from "@/data/products";
 
@@ -20,19 +21,25 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const f = findCategory(slug);
   if (!f) notFound();
   const { category, sub } = f;
-  const items = productsBySubs(sub ? [sub.id] : category.subs.map((s) => s.id));
   const catHref = `/categoria/${category.slug}/`;
+
+  if (!sub) {
+    return (
+      <PageChrome>
+        <CategoryHub title={category.name} intro={category.intro} crumbs={[{ label: category.name }]} subs={category.subs} />
+      </PageChrome>
+    );
+  }
+
+  const items = productsBySubs([sub.id]);
 
   return (
     <PageChrome>
       <Archive
-        title={sub ? sub.name : category.name}
-        intro={sub ? sub.intro : category.intro}
-        crumbs={sub ? [{ label: category.name, href: catHref }, { label: sub.name }] : [{ label: category.name }]}
-        filters={[
-          { label: "Tutti", href: catHref, active: !sub },
-          ...category.subs.map((s) => ({ label: s.name, href: `/categoria/${s.slug}/`, active: sub?.id === s.id })),
-        ]}
+        title={sub.name}
+        intro={sub.intro}
+        crumbs={[{ label: category.name, href: catHref }, { label: sub.name }]}
+        filters={category.subs.map((s) => ({ label: s.name, href: `/categoria/${s.slug}/`, active: sub.id === s.id }))}
         items={items}
       />
     </PageChrome>
