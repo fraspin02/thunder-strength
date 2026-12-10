@@ -29,7 +29,7 @@ function Swatches({ title, list, value, onChange }: { title: string; list: Swatc
   );
 }
 
-/** Scelta colori telaio/seduta e preordine (aggiunge al carrello con i colori scelti). */
+/** Disponibile: aggiunta al carrello. In arrivo: scelta colori telaio/seduta e preordine (aggiunge al carrello con i colori scelti). */
 export default function LimitedActions({ p, item }: { p: Product; item: LimitedItem }) {
   const { add } = useShop();
   const [frame, setFrame] = useState(FRAME_COLORS[0].name);
@@ -43,12 +43,20 @@ export default function LimitedActions({ p, item }: { p: Product; item: LimitedI
     );
   }
 
+  if (item.status === "disponibile") {
+    return (
+      <button type="button" onClick={() => add(p)} className="btn btn-red w-full">
+        Aggiungi al carrello
+      </button>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <Swatches title="Telaio" list={FRAME_COLORS} value={frame} onChange={setFrame} />
       <Swatches title="Seduta" list={SEAT_COLORS} value={seat} onChange={setSeat} />
       <button type="button" onClick={() => add(p, `Telaio ${frame} · Seduta ${seat}`)} className="btn btn-red w-full">
-        {item.status === "disponibile" ? "Aggiungi al carrello" : "Preordina"}
+        Preordina
       </button>
     </div>
   );
