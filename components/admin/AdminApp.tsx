@@ -1,34 +1,37 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import Logo from "@/components/brand/Logo";
 import type { CatalogData } from "@/lib/catalog";
 import { api, ApiError, IS_DEMO, type Revision } from "./api";
 import EntityEditor from "./EntityEditor";
 import { btnGhost, btnPrimary, inputCls } from "./fields";
 import { SECTIONS } from "./schemas";
+import { confirmLeave, setUnsaved } from "./unsaved";
 
-type View = (typeof SECTIONS)[number]["collection"] | "history" | "account";
+type View = (typeof SECTIONS)[number]["collection"] | "home" | "history" | "account";
 
 const NAV: { id: View; label: string }[] = [
+  { id: "home", label: "Home" },
   ...SECTIONS.map((s) => ({ id: s.collection as View, label: s.title })),
   { id: "history", label: "Cronologia" },
   { id: "account", label: "Account e backup" },
 ];
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+const siteBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const fmtDate = (iso: string) => new Date(iso).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" });
 
 export default function AdminApp() {
   const [user, setUser] = useState<string | null | undefined>(undefined);
   const [catalog, setCatalog] = useState<CatalogData | null>(null);
-  const [view, setView] = useState<View>("products");
+  const [view, setView] = useState<View>("home");
+  const [newToken, setNewToken] = useState(0);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const notify = useCallback((text: string, error = false) => {
     setToast({ text, error });
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), error ? 6000 : 2500);
+    toastTimer.current = window.setTimeout(() => setToast(null), error ? 7000 : 2500);
   }, []);
 
   const run = useCallback(
@@ -56,67 +59,111 @@ export default function AdminApp() {
     if (user) run(() => api.catalog()).then((c) => c && setCatalog(c));
   }, [user, run]);
 
-  function go(v: View) {
+  function go(v: View, startNew = false) {
+    if (!confirmLeave()) return;
+    setUnsaved(false);
     setView(v);
+    setNewToken(startNew ? Date.now() : 0);
     history.replaceState(null, "", `#${v}`);
     window.scrollTo({ top: 0 });
   }
 
-  if (user === undefined) return <div className="min-h-screen bg-chassis" />;
+  const logout = () => {
+    if (confirmLeave()) api.logout().finally(() => setUser(null));
+  };
+
+  if (user === undefined) return <div className="min-h-screen bg-neutral-100" />;
   if (user === null) return <Login onLogin={setUser} />;
 
   const section = SECTIONS.find((s) => s.collection === view);
 
   return (
-    <div className="min-h-screen bg-chassis text-white md:flex">
-      <aside className="border-b border-white/10 bg-graphite md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between gap-3 px-5 py-5">
-          <Logo className="h-7 w-auto" />
-          {IS_DEMO && <span className="plate plate--red">Demo</span>}
+    <div className="min-h-screen bg-neutral-100 font-sans text-neutral-900 antialiased md:flex" style={{ colorScheme: "light" }}>
+      <aside className="border-b border-neutral-200 bg-white md:fixed md:inset-y-0 md:left-0 md:flex md:w-60 md:flex-col md:border-b-0 md:border-r">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
+          <span className="text-lg font-bold">THUNDER STRENGTH</span>
+          {IS_DEMO && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Demo</span>}
         </div>
-        <nav aria-label="Sezioni" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-y-auto">
+        <nav aria-label="Sezioni" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-y-auto">
           {NAV.map((n) => (
             <button
               key={n.id}
               type="button"
               onClick={() => go(n.id)}
               aria-current={view === n.id ? "page" : undefined}
-              className={`shrink-0 rounded-[4px] px-3 py-2.5 text-left font-display text-sm font-bold uppercase tracking-[0.08em] transition-colors ${
-                view === n.id ? "bg-red text-white" : "text-steel-light hover:bg-white/5 hover:text-white"
+              className={`shrink-0 rounded-md px-3 py-2.5 text-left text-[0.95rem] transition-colors ${
+                view === n.id ? "bg-blue-600 font-semibold text-white" : "text-neutral-700 hover:bg-neutral-100"
               }`}
             >
               {n.label}
             </button>
           ))}
         </nav>
-        <div className="hidden border-t border-white/10 px-5 py-4 text-xs text-steel-light md:block">
-          <p className="truncate">{user}</p>
-          <div className="mt-3 flex gap-4">
-            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/`} target="_blank" rel="noopener" className="hover:text-white">
-              Vedi il sito
+        <div className="hidden border-t border-neutral-200 px-5 py-4 text-sm text-neutral-600 md:block">
+          <p className="truncate">Accesso: {user}</p>
+          <div className="mt-2 flex gap-4">
+            <a href={`${siteBase}/`} target="_blank" rel="noopener" className="text-blue-700 hover:underline">
+              Vedi il sito ↗
             </a>
-            <button type="button" className="hover:text-white" onClick={() => api.logout().finally(() => setUser(null))}>
+            <button type="button" className="text-blue-700 hover:underline" onClick={logout}>
               Esci
             </button>
           </div>
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 px-5 py-8 md:px-12 md:py-12">
-        {!catalog ? null : section ? (
-          <EntityEditor key={section.collection} section={section} catalog={catalog} onCatalog={setCatalog} run={run} />
+      <main className="min-w-0 flex-1 px-5 py-6 md:ml-60 md:px-10 md:py-10">
+        {!catalog ? (
+          <p className="text-neutral-500">Caricamento…</p>
+        ) : view === "home" ? (
+          <Home catalog={catalog} go={go} />
+        ) : section ? (
+          <EntityEditor key={`${section.collection}-${newToken}`} section={section} catalog={catalog} onCatalog={setCatalog} run={run} startNew={newToken > 0} />
         ) : view === "history" ? (
           <History onCatalog={setCatalog} run={run} />
         ) : (
-          <Account catalog={catalog} onCatalog={setCatalog} run={run} onLogout={() => api.logout().finally(() => setUser(null))} />
+          <Account catalog={catalog} onCatalog={setCatalog} run={run} onLogout={logout} />
         )}
       </main>
 
       {toast && (
-        <div role="status" className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-6 py-3 text-sm shadow-lg ${toast.error ? "bg-red text-white" : "bg-white text-chassis"}`}>
+        <div
+          role="status"
+          className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-md px-5 py-3 text-base font-medium shadow-lg ${toast.error ? "bg-red-700 text-white" : "bg-green-700 text-white"}`}
+        >
           {toast.text}
         </div>
       )}
+    </div>
+  );
+}
+
+function Home({ catalog, go }: { catalog: CatalogData; go: (v: View, startNew?: boolean) => void }) {
+  return (
+    <div className="max-w-5xl">
+      <h1 className="text-2xl font-bold">Home</h1>
+      <p className="mt-1 text-sm text-neutral-500">Ultima modifica: {fmtDate(catalog.updatedAt)}</p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {SECTIONS.map((s) => {
+          const n = (catalog[s.collection] as unknown[]).length;
+          return (
+            <li key={s.collection} className="flex flex-col rounded-lg border border-neutral-200 bg-white p-5">
+              <button type="button" className="text-left" onClick={() => go(s.collection)}>
+                <span className="block text-3xl font-bold text-neutral-900">{n}</span>
+                <span className="mt-1 block text-base font-medium text-neutral-700 hover:text-blue-700">{s.title}</span>
+              </button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className={btnGhost} onClick={() => go(s.collection)}>
+                  Apri
+                </button>
+                <button type="button" className={btnPrimary} onClick={() => go(s.collection, true)}>
+                  + Aggiungi
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -141,27 +188,27 @@ function Login({ onLogin }: { onLogin: (u: string) => void }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-chassis px-5">
-      <form onSubmit={submit} className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-neutral-100 px-5 font-sans text-neutral-900" style={{ colorScheme: "light" }}>
+      <form onSubmit={submit} className="w-full max-w-sm rounded-lg border border-neutral-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
-          <Logo className="h-8 w-auto" />
-          {IS_DEMO && <span className="plate plate--red">Demo</span>}
+          <span className="text-lg font-bold">THUNDER STRENGTH</span>
+          {IS_DEMO && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Demo</span>}
         </div>
-        <h1 className="h-display mt-10 text-[2.4rem] leading-none">Accesso</h1>
+        <h1 className="mt-6 text-2xl font-bold">Accesso al pannello</h1>
         {error && (
-          <p role="alert" className="mt-6 text-sm text-red-light">
+          <p role="alert" className="mt-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
             {error}
           </p>
         )}
-        <label className="mt-8 block text-sm text-steel-light">
+        <label className="mt-6 block text-sm font-medium">
           Nome utente
-          <input className={`${inputCls} mt-1.5`} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required={!IS_DEMO} />
+          <input className={`${inputCls} mt-1.5`} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
         </label>
-        <label className="mt-4 block text-sm text-steel-light">
+        <label className="mt-4 block text-sm font-medium">
           Password
-          <input className={`${inputCls} mt-1.5`} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required={!IS_DEMO} />
+          <input className={`${inputCls} mt-1.5`} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
-        <button type="submit" className={`${btnPrimary} mt-8 w-full`} disabled={busy}>
+        <button type="submit" className={`${btnPrimary} mt-6 w-full`} disabled={busy}>
           {busy ? "Accesso…" : "Entra"}
         </button>
       </form>
@@ -192,16 +239,16 @@ function History({ onCatalog, run }: PanelProps) {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="h-display text-[2rem] leading-none md:text-[2.6rem]">Cronologia</h1>
-      <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
+      <h1 className="text-2xl font-bold">Cronologia</h1>
+      <ul className="mt-6 divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white">
         {list?.map((r, i) => (
-          <li key={r.id} className="flex items-center gap-4 py-3">
+          <li key={r.id} className="flex items-center gap-4 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-white">{r.summary}</p>
-              <p className="text-xs text-steel-light">{fmtDate(r.createdAt)}</p>
+              <p className="truncate text-base text-neutral-900">{r.summary}</p>
+              <p className="text-sm text-neutral-500">{fmtDate(r.createdAt)}</p>
             </div>
             {i === 0 ? (
-              <span className="eyebrow text-[0.6rem]">Attuale</span>
+              <span className="text-sm font-medium text-green-700">Versione attuale</span>
             ) : (
               <button type="button" className={btnGhost} onClick={() => revert(r)}>
                 Ripristina
@@ -262,12 +309,12 @@ function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: 
 
   return (
     <div className="max-w-xl">
-      <h1 className="h-display text-[2rem] leading-none md:text-[2.6rem]">Account e backup</h1>
+      <h1 className="text-2xl font-bold">Account e backup</h1>
 
-      <form onSubmit={changePassword} className="mt-10 space-y-4">
-        <h2 className="eyebrow">Cambia password</h2>
+      <form onSubmit={changePassword} className="mt-6 space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+        <h2 className="text-lg font-semibold">Cambia password</h2>
         {error && (
-          <p role="alert" className="text-sm text-red-light">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
@@ -279,8 +326,8 @@ function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: 
         </button>
       </form>
 
-      <section className="mt-14 space-y-4">
-        <h2 className="eyebrow">Backup</h2>
+      <section className="mt-6 space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+        <h2 className="text-lg font-semibold">Backup</h2>
         <div className="flex flex-wrap gap-3">
           {backupUrl ? (
             <a href={backupUrl} className={btnPrimary}>
@@ -298,7 +345,7 @@ function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: 
         </div>
       </section>
 
-      <button type="button" className={`${btnGhost} mt-14 md:hidden`} onClick={onLogout}>
+      <button type="button" className={`${btnGhost} mt-6 md:hidden`} onClick={onLogout}>
         Esci
       </button>
     </div>

@@ -1,47 +1,85 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { CatalogData } from "@/lib/catalog";
 import { api, KEY_OF, type Item } from "./api";
 import { btnDanger, btnGhost, btnPrimary, FieldInput, iconBtn, imgSrc, inputCls } from "./fields";
-import { getPath, setPath, slugify, type Section } from "./schemas";
+import { ADVANCED, getPath, setPath, slugify, type Section } from "./schemas";
+import { confirmLeave, setUnsaved } from "./unsaved";
 
 type Props = {
   section: Section;
   catalog: CatalogData;
   onCatalog: (c: CatalogData) => void;
   run: <T>(fn: () => Promise<T>, okMessage?: string) => Promise<T | undefined>;
+  /** Apri subito il modulo di un nuovo elemento */
+  startNew?: boolean;
 };
 
-/** Pulisce i campi di servizio e completa gli id mancanti delle sottocategorie. */
-function prepare(item: Item): Item {
-  const out: Item = { ...item };
+const siteBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+/** Pulisce i campi di servizio e completa quelli automatici. */
+function prepare(section: Section, item: Item, catalog: CatalogData): Item {
+  let out: Item = { ...item };
   if (Array.isArray(out.subs)) {
     out.subs = out.subs.map(({ _slugTouched, ...s }: Item) => ({ ...s, id: s.id || slugify(s.slug || s.name || "") }));
   }
-  for (const k of ["details", "machines"]) if (Array.isArray(out[k])) out[k] = out[k].map((s: string) => s.trim()).filter(Boolean);
+  const clean = (list: unknown) => (Array.isArray(list) ? list.map((s: string) => s.trim()).filter(Boolean) : list);
+  for (const k of ["details", "machines"]) if (k in out) out[k] = clean(out[k]);
+  if (out.limited) out.limited = { ...out.limited, details: clean(out.limited.details) };
+  if (section.prepare) out = section.prepare(out, catalog);
   return out;
 }
 
-export default function EntityEditor({ section, catalog, onCatalog, run }: Props) {
+export default function EntityEditor({ section, catalog, onCatalog, run, startNew }: Props) {
   const key = KEY_OF[section.collection];
   const list = catalog[section.collection] as Item[];
-  const [editing, setEditing] = useState<{ item: Item; originalKey: string | null } | null>(null);
+  const [editing, setEditing] = useState<{ item: Item; originalKey: string | null; initial: string } | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const dirty = !!editing && JSON.stringify(editing.item) !== editing.initial;
+  useEffect(() => {
+    setUnsaved(dirty);
+    return () => setUnsaved(false);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (startNew) open(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startNew]);
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter((it) => JSON.stringify([it.name, it.slug, it.city, it.region, it.category]).toLowerCase().includes(q));
-  }, [list, query]);
+    return list.filter(
+      (it) =>
+        (!filter || !section.filter || section.filter.match(it, filter, catalog)) &&
+        (!q || JSON.stringify([it.name, it.slug, it.city, it.region, it.category]).toLowerCase().includes(q)),
+    );
+  }, [list, query, filter, section, catalog]);
 
-  function open(item: Item | null) {
+  function open(item: Item | null, duplicate = false) {
     setError(null);
-    setSlugTouched(!!item);
-    setEditing(item ? { item: structuredClone(item), originalKey: String(item[key]) } : { item: section.empty(), originalKey: null });
+    let data = item ? structuredClone(item) : section.empty();
+    if (item && section.load) data = section.load(data, catalog);
+    if (duplicate) {
+      delete data.id;
+      data.name = `${data.name} (copia)`;
+      if ("slug" in data) data.slug = slugify(data.name);
+      if (data.limited) data.limited = null;
+    }
+    setSlugTouched(!!item && !duplicate);
+    setEditing({ item: data, originalKey: item && !duplicate ? String(item[key]) : null, initial: JSON.stringify(data) });
+    window.scrollTo({ top: 0 });
+  }
+
+  function close() {
+    if (!confirmLeave()) return;
+    setUnsaved(false);
+    setEditing(null);
     window.scrollTo({ top: 0 });
   }
 
@@ -49,7 +87,7 @@ export default function EntityEditor({ section, catalog, onCatalog, run }: Props
     setEditing((e) => {
       if (!e) return e;
       let item = setPath(e.item, name, value);
-      // Nuovo elemento: lo slug segue il nome finché non viene modificato a mano
+      // Nuovo elemento: l'indirizzo segue il nome finché non viene modificato a mano
       const slugField = section.fields.find((f) => f.type === "text" && f.slugFrom === name);
       if (slugField && !slugTouched && e.originalKey === null && typeof value === "string") item = setPath(item, slugField.name, slugify(value));
       return { ...e, item };
@@ -60,17 +98,19 @@ export default function EntityEditor({ section, catalog, onCatalog, run }: Props
     ev.preventDefault();
     if (!editing) return;
     const missing = section.fields.find((f) => "required" in f && f.required && (getPath(editing.item, f.name) ?? "") === "");
-    if (missing) return setError(`${missing.label} è obbligatorio.`);
+    if (missing) return setError(`Compila il campo “${missing.label}”.`);
     setBusy(true);
     setError(null);
     try {
-      const next = await api.save(section.collection, prepare(editing.item), editing.originalKey);
+      const next = await api.save(section.collection, prepare(section, editing.item, catalog), editing.originalKey);
+      setUnsaved(false);
       onCatalog(next);
       setEditing(null);
       window.scrollTo({ top: 0 });
       await run(async () => undefined, "Salvato");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Salvataggio non riuscito.");
+      window.scrollTo({ top: 0 });
     } finally {
       setBusy(false);
     }
@@ -78,9 +118,10 @@ export default function EntityEditor({ section, catalog, onCatalog, run }: Props
 
   async function remove(item: Item) {
     const r = section.row(item, catalog);
-    if (!window.confirm(`Eliminare “${r.title}”?`)) return;
+    if (!window.confirm(`Eliminare ${section.the} “${r.title}”?\n\nPotrai recuperarlo dalla Cronologia.`)) return;
     const next = await run(() => api.remove(section.collection, String(item[key])), "Eliminato");
     if (next) {
+      setUnsaved(false);
       onCatalog(next);
       setEditing(null);
     }
@@ -93,87 +134,156 @@ export default function EntityEditor({ section, catalog, onCatalog, run }: Props
     if (next) onCatalog(next);
   }
 
+  /* ---------- Modulo ---------- */
   if (editing) {
     const isNew = editing.originalKey === null;
+    const groups = [...new Set(section.fields.map((f) => f.group))];
+    const renderFields = (g: string) =>
+      section.fields
+        .filter((f) => f.group === g)
+        .map((f) => <FieldInput key={f.name} field={f} item={editing.item} catalog={catalog} onChange={change} onSlugTouched={() => setSlugTouched(true)} />);
+    const url = !isNew && section.viewUrl ? section.viewUrl(editing.item) : null;
+
     return (
-      <form onSubmit={save} className="max-w-3xl" noValidate>
-        <button type="button" className="eyebrow mb-6 text-[0.65rem] hover:text-white" onClick={() => setEditing(null)}>
-          ← {section.title}
+      <form onSubmit={save} className="max-w-3xl pb-24" noValidate>
+        <button type="button" className="mb-4 text-sm text-blue-700 hover:underline" onClick={close}>
+          ← Torna a {section.title}
         </button>
-        <h1 className="h-display text-[2rem] leading-none md:text-[2.6rem]">{isNew ? `Nuovo ${section.singular}` : section.row(editing.item, catalog).title || section.singular}</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h1 className="text-2xl font-bold text-neutral-900">{isNew ? section.newLabel : section.row(editing.item, catalog).title || section.title}</h1>
+          {url && (
+            <a href={`${siteBase}${url}`} target="_blank" rel="noopener" className="text-sm text-blue-700 hover:underline">
+              Vedi sul sito ↗
+            </a>
+          )}
+        </div>
         {error && (
-          <p role="alert" className="mt-6 rounded-[4px] border border-red/50 bg-red/10 px-4 py-3 text-sm text-white">
+          <p role="alert" className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-base text-red-800">
             {error}
           </p>
         )}
-        <div className="mt-8 space-y-6">
-          {section.fields.map((f) => (
-            <FieldInput key={f.name} field={f} item={editing.item} catalog={catalog} onChange={change} onSlugTouched={() => setSlugTouched(true)} />
-          ))}
-        </div>
-        <div className="sticky bottom-0 mt-10 flex flex-wrap items-center gap-3 border-t border-white/10 bg-chassis/95 py-4 backdrop-blur">
-          <button type="submit" className={btnPrimary} disabled={busy}>
-            {busy ? "Salvataggio…" : "Salva"}
-          </button>
-          <button type="button" className={btnGhost} onClick={() => setEditing(null)}>
-            Annulla
-          </button>
-          {!isNew && (
-            <button type="button" className={`${btnDanger} ml-auto`} onClick={() => remove(editing.item)}>
-              Elimina
-            </button>
+
+        <div className="mt-6 space-y-6">
+          {groups
+            .filter((g) => g !== ADVANCED)
+            .map((g) => (
+              <section key={g} className="rounded-lg border border-neutral-200 bg-white p-5">
+                {groups.length > 1 && <h2 className="mb-4 text-lg font-semibold text-neutral-900">{g}</h2>}
+                <div className="space-y-5">{renderFields(g)}</div>
+              </section>
+            ))}
+          {groups.includes(ADVANCED) && (
+            <details className="rounded-lg border border-neutral-200 bg-white p-5">
+              <summary className="cursor-pointer text-lg font-semibold text-neutral-900">{ADVANCED}</summary>
+              <div className="mt-5 space-y-5">{renderFields(ADVANCED)}</div>
+            </details>
           )}
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 backdrop-blur md:left-60">
+          <div className="flex max-w-3xl flex-wrap items-center gap-3 px-5 py-3 md:px-10">
+            <button type="submit" className={btnPrimary} disabled={busy}>
+              {busy ? "Salvataggio…" : "Salva"}
+            </button>
+            <button type="button" className={btnGhost} onClick={close}>
+              Annulla
+            </button>
+            {dirty && <span className="text-sm text-amber-700">Modifiche non salvate</span>}
+            {!isNew && (
+              <button type="button" className={`${btnDanger} ml-auto`} onClick={() => remove(list.find((it) => String(it[key]) === editing.originalKey) ?? editing.item)}>
+                Elimina
+              </button>
+            )}
+          </div>
         </div>
       </form>
     );
   }
 
+  /* ---------- Elenco ---------- */
+  const filtered = !!query || !!filter;
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-5xl">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="h-display text-[2rem] leading-none md:text-[2.6rem]">{section.title}</h1>
-          <p className="eyebrow mt-3 text-[0.62rem]">{list.length} elementi</p>
+          <h1 className="text-2xl font-bold text-neutral-900">{section.title}</h1>
+          <p className="mt-1 text-sm text-neutral-500">
+            {filtered ? `${visible.length} di ${list.length}` : list.length} {list.length === 1 ? "elemento" : "elementi"}
+          </p>
         </div>
         <button type="button" className={btnPrimary} onClick={() => open(null)}>
-          Aggiungi
+          + {section.newLabel}
         </button>
       </div>
 
-      {section.searchable && (
-        <input type="search" className={`${inputCls} mt-8 max-w-sm`} placeholder="Cerca" aria-label="Cerca" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {(section.searchable || section.filter) && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {section.searchable && (
+            <input type="search" className={`${inputCls} max-w-xs`} placeholder="Cerca per nome" aria-label="Cerca per nome" value={query} onChange={(e) => setQuery(e.target.value)} />
+          )}
+          {section.filter && (
+            <select className={`${inputCls} max-w-xs`} aria-label={section.filter.label} value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="">{section.filter.label}: tutte</option>
+              {section.filter.options(catalog).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
       )}
 
-      <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
-        {visible.map((it) => {
-          const index = list.indexOf(it);
-          const r = section.row(it, catalog);
-          return (
-            <li key={String(it[key])} className={`flex items-center gap-4 py-3 ${r.muted ? "opacity-60" : ""}`}>
-              {r.image !== undefined && (
-                <div className="h-14 w-12 shrink-0 overflow-hidden rounded-[3px] bg-graphite-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {r.image && <img src={imgSrc(r.image)} alt="" className="h-full w-full object-cover" />}
-                </div>
-              )}
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(it)}>
-                <span className="block truncate font-display text-lg font-bold uppercase italic leading-tight text-white hover:text-red-light">{r.title}</span>
-                <span className="block truncate text-xs text-steel-light">{r.meta}</span>
-              </button>
-              {!query && (
-                <div className="flex shrink-0 gap-1">
-                  <button type="button" className={iconBtn} aria-label="Sposta su" disabled={index === 0} onClick={() => move(index, -1)}>
-                    ↑
+      {list.length === 0 ? (
+        <p className="mt-8 text-neutral-500">Nessun elemento.</p>
+      ) : (
+        <ul className="mt-6 divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+          {visible.map((it) => {
+            const index = list.indexOf(it);
+            const r = section.row(it, catalog);
+            const url = section.viewUrl?.(it);
+            return (
+              <li key={String(it[key])} className={`flex flex-wrap items-center gap-4 px-4 py-3 sm:flex-nowrap ${r.muted ? "bg-neutral-50" : ""}`}>
+                {r.image !== undefined && (
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded border border-neutral-200 bg-neutral-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {r.image && <img src={imgSrc(r.image)} alt="" className="h-full w-full object-cover" />}
+                  </div>
+                )}
+                <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(it)}>
+                  <span className={`block truncate text-base font-semibold ${r.muted ? "text-neutral-500" : "text-neutral-900"} hover:text-blue-700`}>{r.title}</span>
+                  <span className="block truncate text-sm text-neutral-500">{r.meta}</span>
+                </button>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button type="button" className={btnGhost} onClick={() => open(it)}>
+                    Modifica
                   </button>
-                  <button type="button" className={iconBtn} aria-label="Sposta giù" disabled={index === list.length - 1} onClick={() => move(index, 1)}>
-                    ↓
-                  </button>
+                  {section.duplicable && (
+                    <button type="button" className={btnGhost} onClick={() => open(it, true)}>
+                      Duplica
+                    </button>
+                  )}
+                  {url && !r.muted && (
+                    <a href={`${siteBase}${url}`} target="_blank" rel="noopener" className={btnGhost} title="Vedi sul sito">
+                      ↗
+                    </a>
+                  )}
+                  {!filtered && (
+                    <>
+                      <button type="button" className={iconBtn} aria-label="Sposta su" title="Sposta su" disabled={index === 0} onClick={() => move(index, -1)}>
+                        ↑
+                      </button>
+                      <button type="button" className={iconBtn} aria-label="Sposta giù" title="Sposta giù" disabled={index === list.length - 1} onClick={() => move(index, 1)}>
+                        ↓
+                      </button>
+                    </>
+                  )}
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

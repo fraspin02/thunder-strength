@@ -1,66 +1,106 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
+import { STATUS_LABEL } from "@/data/limited";
 import type { CatalogData } from "@/lib/catalog";
 import { api, basePath, type Item } from "./api";
 import { BADGES, getPath, slugify, type Field } from "./schemas";
 
+// Stile semplice e leggibile: fondo chiaro, testo normale, campi grandi
 export const inputCls =
-  "w-full rounded-[4px] border border-white/15 bg-graphite px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-steel focus:border-red-light";
-export const btnCls = "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-display text-xs font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-50";
-export const btnPrimary = `${btnCls} bg-red text-white hover:bg-red-dark`;
-export const btnGhost = `${btnCls} border border-white/20 text-white hover:border-white/60`;
-export const btnDanger = `${btnCls} border border-red/60 text-red-light hover:bg-red hover:text-white`;
-export const iconBtn = "inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-sm text-white hover:border-white/60 disabled:opacity-30";
+  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:bg-neutral-100 disabled:text-neutral-400";
+const btn = "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50";
+export const btnPrimary = `${btn} bg-blue-600 text-white hover:bg-blue-700`;
+export const btnGhost = `${btn} border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50`;
+export const btnDanger = `${btn} border border-red-300 bg-white text-red-700 hover:bg-red-50`;
+export const iconBtn =
+  "inline-flex h-9 w-9 items-center justify-center rounded-md border border-neutral-300 bg-white text-base text-neutral-700 hover:bg-neutral-50 disabled:opacity-30";
 
 export const imgSrc = (src: string) => (src.startsWith("/") ? `${basePath}${src}` : src);
 
-function Label({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
+export function Label({ htmlFor, children, required }: { htmlFor?: string; children: ReactNode; required?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-steel-light">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-neutral-800">
       {children}
+      {required && <span className="text-red-600"> *</span>}
     </label>
   );
 }
 
-/** Caricamento di una o più foto con anteprima. */
-function Uploader({ multiple, onUploaded, setError }: { multiple: boolean; onUploaded: (paths: string[]) => void; setError: (e: string | null) => void }) {
+/** Area foto: clic per scegliere o trascinamento dei file. */
+function DropZone({ multiple, onUploaded }: { multiple: boolean; onUploaded: (paths: string[]) => void }) {
   const ref = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  async function onChange(files: FileList | null) {
-    if (!files?.length) return;
-    setBusy(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(files: FileList | File[] | null) {
+    const list = Array.from(files ?? []).filter((f) => f.type.startsWith("image/"));
+    if (!list.length) return;
     setError(null);
     const done: string[] = [];
     try {
-      for (const f of Array.from(files)) done.push(await api.upload(f));
+      for (const [i, f] of (multiple ? list : list.slice(0, 1)).entries()) {
+        setBusy(list.length > 1 ? `Caricamento ${i + 1} di ${list.length}…` : "Caricamento…");
+        done.push(await api.upload(f));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Caricamento non riuscito.");
     } finally {
-      setBusy(false);
+      setBusy(null);
       if (ref.current) ref.current.value = "";
       if (done.length) onUploaded(done);
     }
   }
+
   return (
-    <>
-      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="hidden" onChange={(e) => onChange(e.target.files)} />
-      <button type="button" className={btnGhost} disabled={busy} onClick={() => ref.current?.click()}>
-        {busy ? "Caricamento…" : "Carica foto"}
+    <div>
+      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="hidden" onChange={(e) => upload(e.target.files)} />
+      <button
+        type="button"
+        disabled={!!busy}
+        onClick={() => ref.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          upload(e.dataTransfer.files);
+        }}
+        className={`flex h-36 w-36 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed text-sm ${
+          over ? "border-blue-600 bg-blue-50 text-blue-700" : "border-neutral-300 bg-neutral-50 text-neutral-600 hover:border-neutral-400"
+        }`}
+      >
+        <span className="text-2xl leading-none">+</span>
+        <span>{busy ?? (multiple ? "Aggiungi foto" : "Scegli foto")}</span>
       </button>
-    </>
+      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+    </div>
   );
 }
 
-function Thumb({ src, children }: { src: string; children?: ReactNode }) {
+function Thumb({ src, badge, children }: { src: string; badge?: string; children?: ReactNode }) {
   return (
-    <div className="relative w-32 shrink-0">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={imgSrc(src)} alt="" className="aspect-[4/5] w-32 rounded-[4px] bg-graphite-2 object-cover" />
+    <div className="w-36 shrink-0">
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imgSrc(src)} alt="" className="h-36 w-36 rounded-md border border-neutral-200 bg-neutral-100 object-cover" />
+        {badge && <span className="absolute left-1.5 top-1.5 rounded bg-blue-600 px-1.5 py-0.5 text-xs font-semibold text-white">{badge}</span>}
+      </div>
       {children && <div className="mt-2 flex gap-1">{children}</div>}
     </div>
   );
 }
+
+const Check = ({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) => (
+  <label className="flex cursor-pointer items-center gap-2.5 text-base text-neutral-900">
+    <input type="checkbox" className="h-5 w-5 accent-blue-600" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    {children}
+  </label>
+);
 
 export function FieldInput({
   field,
@@ -76,23 +116,20 @@ export function FieldInput({
   onSlugTouched?: () => void;
 }) {
   const id = useId();
-  const [uploadError, setUploadError] = useState<string | null>(null);
   const value = getPath(item, field.name);
 
   switch (field.type) {
     case "text":
       return (
         <div>
-          <Label htmlFor={id}>
+          <Label htmlFor={id} required={field.required}>
             {field.label}
-            {field.required && " *"}
           </Label>
           <input
             id={id}
             className={inputCls}
             value={value ?? ""}
             maxLength={field.max}
-            required={field.required}
             onChange={(e) => {
               let v = e.target.value;
               if (field.upper) v = v.toUpperCase();
@@ -104,7 +141,7 @@ export function FieldInput({
             }}
             onBlur={field.slugFrom ? (e) => onChange(field.name, slugify(e.target.value)) : undefined}
           />
-          {field.slugFrom && value && <p className="mt-1 text-xs text-steel">/{value}/</p>}
+          {field.slugFrom && value && <p className="mt-1 text-sm text-neutral-500">/{value}/</p>}
         </div>
       );
     case "textarea":
@@ -117,13 +154,13 @@ export function FieldInput({
     case "number":
       return (
         <div>
-          <Label htmlFor={id}>
+          <Label htmlFor={id} required={field.required}>
             {field.label}
-            {field.required && " *"}
           </Label>
           <input
             id={id}
             type="number"
+            inputMode="numeric"
             className={`${inputCls} max-w-[12rem]`}
             min={field.min}
             max={field.max}
@@ -135,49 +172,49 @@ export function FieldInput({
     case "price": {
       const onRequest = !!item.priceOnRequest;
       return (
-        <div>
-          <Label htmlFor={id}>{field.label}</Label>
-          <div className="flex flex-wrap items-center gap-4">
-            <input
-              id={id}
-              type="number"
-              min={0}
-              step="1"
-              className={`${inputCls} max-w-[12rem]`}
-              disabled={onRequest}
-              value={onRequest ? "" : (value ?? "")}
-              onChange={(e) => onChange(field.name, e.target.value === "" ? null : Number(e.target.value))}
-            />
-            <label className="flex items-center gap-2 text-sm text-white">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-red"
-                checked={onRequest}
-                onChange={(e) => {
-                  onChange("priceOnRequest", e.target.checked);
-                  if (e.target.checked) onChange(field.name, null);
-                }}
-              />
-              Prezzo su richiesta
-            </label>
-          </div>
+        <div className="space-y-3">
+          <Check
+            checked={onRequest}
+            onChange={(v) => {
+              onChange("priceOnRequest", v);
+              if (v) onChange(field.name, null);
+            }}
+          >
+            Prezzo su richiesta
+          </Check>
+          {!onRequest && (
+            <div>
+              <Label htmlFor={id}>{field.label}</Label>
+              <div className="flex max-w-[14rem] items-center gap-2">
+                <span className="text-neutral-500">€</span>
+                <input
+                  id={id}
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="1"
+                  className={inputCls}
+                  value={value ?? ""}
+                  onChange={(e) => onChange(field.name, e.target.value === "" ? null : Number(e.target.value))}
+                />
+              </div>
+            </div>
+          )}
         </div>
       );
     }
     case "checkbox":
       return (
-        <label className="flex items-center gap-3 text-sm text-white">
-          <input type="checkbox" className="h-4 w-4 accent-red" checked={!!value} onChange={(e) => onChange(field.name, e.target.checked)} />
+        <Check checked={!!value} onChange={(v) => onChange(field.name, v)}>
           {field.label}
-        </label>
+        </Check>
       );
     case "select": {
       const options = field.options(catalog, item);
       return (
         <div>
-          <Label htmlFor={id}>
+          <Label htmlFor={id} required={field.required}>
             {field.label}
-            {field.required && " *"}
           </Label>
           <select id={id} className={inputCls} value={value ?? ""} onChange={(e) => onChange(field.name, e.target.value === "" ? null : e.target.value)}>
             <option value="">{field.required ? "Scegli…" : "Nessuna"}</option>
@@ -200,47 +237,38 @@ export function FieldInput({
             rows={Math.max(3, (value?.length ?? 0) + 1)}
             value={(value ?? []).join("\n")}
             onChange={(e) => onChange(field.name, e.target.value.split("\n"))}
-            onBlur={(e) => onChange(field.name, e.target.value.split("\n").map((s) => s.trim()).filter(Boolean))}
           />
         </div>
       );
-    case "badges":
+    case "badges": {
+      const list: string[] = value ?? [];
       return (
         <fieldset>
-          <legend className="mb-1.5 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-steel-light">{field.label}</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {BADGES.map((b) => {
-              const list: string[] = value ?? [];
-              return (
-                <label key={b} className="flex items-center gap-2 text-sm text-white">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-red"
-                    checked={list.includes(b)}
-                    onChange={(e) => onChange(field.name, e.target.checked ? [...list, b] : list.filter((x) => x !== b))}
-                  />
-                  {b}
-                </label>
-              );
-            })}
+          <legend className="mb-2 text-sm font-medium text-neutral-800">{field.label}</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {BADGES.map((b) => (
+              <Check key={b} checked={list.includes(b)} onChange={(v) => onChange(field.name, v ? [...list, b] : list.filter((x) => x !== b))}>
+                {b}
+              </Check>
+            ))}
           </div>
         </fieldset>
       );
+    }
     case "image":
       return (
         <div>
           <Label>{field.label}</Label>
-          <div className="flex flex-wrap items-end gap-4">
+          <div className="flex flex-wrap items-start gap-4">
             {value && (
               <Thumb src={value}>
-                <button type="button" className={iconBtn} aria-label="Rimuovi foto" onClick={() => onChange(field.name, null)}>
-                  ×
+                <button type="button" className={`${btnGhost} w-full`} onClick={() => onChange(field.name, null)}>
+                  Rimuovi
                 </button>
               </Thumb>
             )}
-            <Uploader multiple={false} setError={setUploadError} onUploaded={(p) => onChange(field.name, p[0])} />
+            <DropZone multiple={false} onUploaded={(p) => onChange(field.name, p[0])} />
           </div>
-          {uploadError && <p className="mt-2 text-sm text-red-light">{uploadError}</p>}
         </div>
       );
     case "images": {
@@ -252,34 +280,83 @@ export function FieldInput({
       };
       return (
         <div>
-          <Label>{field.label}</Label>
-          <div className="flex flex-wrap items-end gap-4">
+          <div className="flex flex-wrap items-start gap-4">
             {list.map((src, i) => (
-              <Thumb key={src + i} src={src}>
-                <button type="button" className={iconBtn} aria-label="Sposta a sinistra" disabled={i === 0} onClick={() => move(i, -1)}>
+              <Thumb key={src + i} src={src} badge={i === 0 ? "Copertina" : undefined}>
+                <button type="button" className={iconBtn} aria-label="Sposta prima" title="Sposta prima" disabled={i === 0} onClick={() => move(i, -1)}>
                   ←
                 </button>
-                <button type="button" className={iconBtn} aria-label="Sposta a destra" disabled={i === list.length - 1} onClick={() => move(i, 1)}>
+                <button type="button" className={iconBtn} aria-label="Sposta dopo" title="Sposta dopo" disabled={i === list.length - 1} onClick={() => move(i, 1)}>
                   →
                 </button>
-                <button type="button" className={iconBtn} aria-label="Rimuovi foto" onClick={() => onChange(field.name, list.filter((_, j) => j !== i))}>
+                <button type="button" className={`${iconBtn} ml-auto text-red-700`} aria-label="Rimuovi foto" title="Rimuovi" onClick={() => onChange(field.name, list.filter((_, j) => j !== i))}>
                   ×
                 </button>
               </Thumb>
             ))}
-            <Uploader multiple setError={setUploadError} onUploaded={(p) => onChange(field.name, [...list, ...p])} />
+            <DropZone multiple onUploaded={(p) => onChange(field.name, [...list, ...p])} />
           </div>
-          {uploadError && <p className="mt-2 text-sm text-red-light">{uploadError}</p>}
         </div>
       );
     }
     case "subs":
-      return <SubsField label={field.label} value={value ?? []} onChange={(v) => onChange(field.name, v)} catalog={catalog} />;
+      return <SubsField value={value ?? []} onChange={(v) => onChange(field.name, v)} catalog={catalog} />;
+    case "limited":
+      return <LimitedField value={value ?? null} onChange={(v) => onChange(field.name, v)} label={field.label} />;
   }
 }
 
+/** Scheda Limited Edition dentro il prodotto. */
+function LimitedField({ value, onChange, label }: { value: Item | null; onChange: (v: Item | null) => void; label: string }) {
+  const id = useId();
+  const set = (patch: Item) => onChange({ ...(value ?? {}), ...patch });
+  return (
+    <div className="space-y-4">
+      <Check checked={!!value} onChange={(v) => onChange(v ? { status: "in-arrivo", pieces: 0, era: "", details: [] } : null)}>
+        {label}
+      </Check>
+      {value && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <Label htmlFor={`${id}-s`} required>
+              Stato
+            </Label>
+            <select id={`${id}-s`} className={inputCls} value={value.status} onChange={(e) => set({ status: e.target.value })}>
+              {Object.entries(STATUS_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label htmlFor={`${id}-p`} required>
+              Pezzi della serie
+            </Label>
+            <input id={`${id}-p`} type="number" min={0} className={inputCls} value={value.pieces ?? ""} onChange={(e) => set({ pieces: e.target.value === "" ? null : Number(e.target.value) })} />
+          </div>
+          <div>
+            <Label htmlFor={`${id}-e`}>Epoca</Label>
+            <input id={`${id}-e`} className={inputCls} maxLength={80} value={value.era ?? ""} onChange={(e) => set({ era: e.target.value })} />
+          </div>
+          <div className="sm:col-span-3">
+            <Label htmlFor={`${id}-d`}>Dettagli (uno per riga)</Label>
+            <textarea
+              id={`${id}-d`}
+              className={inputCls}
+              rows={Math.max(3, (value.details?.length ?? 0) + 1)}
+              value={(value.details ?? []).join("\n")}
+              onChange={(e) => set({ details: e.target.value.split("\n") })}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Sottocategorie di una categoria: elenco modificabile e ordinabile. */
-function SubsField({ label, value, onChange, catalog }: { label: string; value: Item[]; onChange: (v: Item[]) => void; catalog: CatalogData }) {
+function SubsField({ value, onChange, catalog }: { value: Item[]; onChange: (v: Item[]) => void; catalog: CatalogData }) {
   const update = (i: number, patch: Item) => onChange(value.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const move = (i: number, d: number) => {
     const next = [...value];
@@ -288,62 +365,73 @@ function SubsField({ label, value, onChange, catalog }: { label: string; value: 
   };
   const count = (subId: string) => catalog.products.filter((p) => p.sub === subId).length;
   return (
-    <fieldset>
-      <legend className="mb-3 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-steel-light">{label}</legend>
+    <div>
       <div className="space-y-4">
         {value.map((s, i) => {
           const n = s.id ? count(s.id) : 0;
           return (
-            <div key={s.id || `new-${i}`} className="rounded-[4px] border border-white/10 bg-graphite p-4">
+            <div key={s.id || `new-${i}`} className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-xs text-steel">{s.id ? `${n} ${n === 1 ? "prodotto" : "prodotti"}` : "Nuova"}</span>
+                <span className="text-sm text-neutral-600">{s.id ? `${n} ${n === 1 ? "prodotto" : "prodotti"}` : "Nuova sottocategoria"}</span>
                 <div className="flex gap-1">
-                  <button type="button" className={iconBtn} aria-label="Sposta su" disabled={i === 0} onClick={() => move(i, -1)}>
+                  <button type="button" className={iconBtn} aria-label="Sposta su" title="Sposta su" disabled={i === 0} onClick={() => move(i, -1)}>
                     ↑
                   </button>
-                  <button type="button" className={iconBtn} aria-label="Sposta giù" disabled={i === value.length - 1} onClick={() => move(i, 1)}>
+                  <button type="button" className={iconBtn} aria-label="Sposta giù" title="Sposta giù" disabled={i === value.length - 1} onClick={() => move(i, 1)}>
                     ↓
                   </button>
                   <button
                     type="button"
-                    className={iconBtn}
+                    className={`${iconBtn} text-red-700`}
                     aria-label="Elimina sottocategoria"
                     disabled={n > 0}
-                    title={n > 0 ? "Sposta prima i prodotti in un'altra sottocategoria" : undefined}
-                    onClick={() => onChange(value.filter((_, j) => j !== i))}
+                    title={n > 0 ? "Contiene prodotti: spostali prima in un'altra categoria" : "Elimina"}
+                    onClick={() => window.confirm(`Eliminare la sottocategoria “${s.name || "senza nome"}”?`) && onChange(value.filter((_, j) => j !== i))}
                   >
                     ×
                   </button>
                 </div>
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                <input
-                  className={inputCls}
-                  placeholder="Nome"
-                  aria-label="Nome sottocategoria"
-                  value={s.name ?? ""}
-                  onChange={(e) => update(i, s.id || s._slugTouched ? { name: e.target.value } : { name: e.target.value, slug: slugify(e.target.value) })}
-                />
-                <input
-                  className={inputCls}
-                  placeholder="indirizzo-slug"
-                  aria-label="Indirizzo (slug) sottocategoria"
-                  value={s.slug ?? ""}
-                  onChange={(e) => update(i, { slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"), _slugTouched: true })}
-                  onBlur={(e) => update(i, { slug: slugify(e.target.value) })}
-                />
-                <textarea className={`${inputCls} md:col-span-2`} rows={2} placeholder="Introduzione" aria-label="Introduzione sottocategoria" value={s.intro ?? ""} onChange={(e) => update(i, { intro: e.target.value })} />
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <Label required>Nome</Label>
+                  <input
+                    className={inputCls}
+                    aria-label="Nome sottocategoria"
+                    value={s.name ?? ""}
+                    onChange={(e) => update(i, s.id || s._slugTouched ? { name: e.target.value } : { name: e.target.value, slug: slugify(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <Label required>Indirizzo della pagina</Label>
+                  <input
+                    className={inputCls}
+                    aria-label="Indirizzo della pagina"
+                    value={s.slug ?? ""}
+                    onChange={(e) => update(i, { slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"), _slugTouched: true })}
+                    onBlur={(e) => update(i, { slug: slugify(e.target.value) })}
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <Label>Introduzione</Label>
+                  <textarea className={inputCls} rows={2} aria-label="Introduzione sottocategoria" value={s.intro ?? ""} onChange={(e) => update(i, { intro: e.target.value })} />
+                </div>
               </div>
-              <div className="mt-3">
-                <FieldInput field={{ type: "image", name: "image", label: "Foto del riquadro" }} item={s} catalog={catalog} onChange={(_, v) => update(i, { image: v ?? undefined })} />
+              <div className="mt-4">
+                <FieldInput
+                  field={{ type: "image", name: "image", label: "Foto del riquadro", group: "" }}
+                  item={s}
+                  catalog={catalog}
+                  onChange={(_, v) => update(i, { image: v ?? undefined })}
+                />
               </div>
             </div>
           );
         })}
       </div>
       <button type="button" className={`${btnGhost} mt-4`} onClick={() => onChange([...value, { id: "", name: "", slug: "", intro: "" }])}>
-        Aggiungi sottocategoria
+        + Aggiungi sottocategoria
       </button>
-    </fieldset>
+    </div>
   );
 }

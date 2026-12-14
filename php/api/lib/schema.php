@@ -421,6 +421,25 @@ function op_save(array $c, string $collection, $raw, ?string $originalKey): arra
     return [$c, $item];
 }
 
+/** Imposta (o toglie, con null) la scheda Limited Edition di un prodotto, mantenendo la posizione. */
+function op_set_limited(array $c, string $slug, $raw): array
+{
+    $idx = find_index($c['limited'], 'slug', $slug);
+    if ($raw === null || $raw === false) {
+        if ($idx >= 0) {
+            array_splice($c['limited'], $idx, 1);
+        }
+        return $c;
+    }
+    $item = normalize_item('limited', array_merge(v_obj($raw, 'Limited Edition'), ['slug' => $slug]));
+    if ($idx >= 0) {
+        $c['limited'][$idx] = $item;
+    } else {
+        $c['limited'][] = $item;
+    }
+    return $c;
+}
+
 function assert_sub_empty(array $c, array $sub): void
 {
     $n = count(array_filter($c['products'], fn ($p) => $p['sub'] === $sub['id']));

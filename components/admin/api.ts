@@ -160,6 +160,9 @@ function demoApi(): AdminApi {
       const next = structuredClone(data);
       const key = KEY_OF[collection];
       const list = next[collection] as Item[];
+      const hasLimited = collection === "products" && "limited" in item;
+      const { limited, ...rest } = item;
+      if (collection === "products") item = rest;
       if (originalKey === null) {
         if (key === "id" && !item.id) item.id = slugify(item.slug || item.name || "nuovo") || `item-${Date.now()}`;
         while (list.some((x) => x[key] === item[key])) item[key] = `${item[key]}-2`;
@@ -167,7 +170,16 @@ function demoApi(): AdminApi {
       } else {
         const i = list.findIndex((x) => x[key] === originalKey);
         if (i < 0) throw new ApiError("Elemento non trovato.", 422);
+        if (collection === "products" && list[i].slug !== item.slug)
+          next.limited.forEach((l) => l.slug === list[i].slug && (l.slug = item.slug));
         list[i] = item;
+      }
+      if (hasLimited) {
+        const at = next.limited.findIndex((l) => l.slug === item.slug);
+        if (!limited) {
+          if (at >= 0) next.limited.splice(at, 1);
+        } else if (at >= 0) next.limited[at] = { ...limited, slug: item.slug };
+        else next.limited.push({ ...limited, slug: item.slug });
       }
       return commit(next, `${originalKey === null ? "Aggiunto" : "Modificato"}: ${item.name ?? item.slug ?? ""}`);
     },

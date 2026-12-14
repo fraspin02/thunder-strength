@@ -74,6 +74,10 @@ try {
             $collection = (string) ($in['collection'] ?? '');
             $original = isset($in['originalKey']) && $in['originalKey'] !== '' ? (string) $in['originalKey'] : null;
             [$catalog, $saved] = op_save(load_catalog(), $collection, $in['item'] ?? null, $original);
+            // Prodotto: la scheda Limited Edition arriva insieme al prodotto (null = non fa parte)
+            if ($collection === 'products' && is_array($in['item'] ?? null) && array_key_exists('limited', $in['item'])) {
+                $catalog = op_set_limited($catalog, $saved['slug'], $in['item']['limited']);
+            }
             $key = COLLECTIONS[$collection];
             $verb = $original === null ? 'Aggiunto' : 'Modificato';
             $catalog = commit($catalog, "$verb " . LABELS[$collection] . ': ' . item_label($collection, $saved));
