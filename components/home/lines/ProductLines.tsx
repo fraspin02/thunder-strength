@@ -5,7 +5,8 @@ import { useRef } from "react";
 import Placeholder from "@/components/ui/Placeholder";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { Arrow } from "@/components/ui/MagneticButton";
-import { productLines, type ProductLine } from "@/data/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import type { ProductLine } from "@/data/products";
 import { useReveal } from "@/hooks/useReveal";
 
 // Griglia asimmetrica (desktop): 7/5 · 5/7 · 12
@@ -69,6 +70,7 @@ function Card({ line, index, total }: { line: ProductLine; index: number; total:
 }
 
 export default function ProductLines() {
+  const { lines: productLines } = useCatalog();
   const root = useRef<HTMLElement>(null);
   useReveal(root);
 

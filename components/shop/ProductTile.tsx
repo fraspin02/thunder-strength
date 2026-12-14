@@ -4,13 +4,13 @@ import StatusBadge from "@/components/limited/StatusBadge";
 import ProductImage from "@/components/ui/ProductImage";
 import { useShop } from "@/components/providers/ShopProvider";
 import TransitionLink from "@/components/ui/TransitionLink";
-import { limitedItems } from "@/data/limited";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { formatPrice, type Product } from "@/data/products";
 
 /** Card prodotto per archivio e "potrebbe interessarti". */
 export default function ProductTile({ p, priority = false }: { p: Product; priority?: boolean }) {
   const { add } = useShop();
-  const limited = limitedItems.find((l) => l.slug === p.slug);
+  const limited = useCatalog().limitedOf(p.slug);
   return (
     <article className="group flex flex-col">
       <TransitionLink href={`/prodotti/${p.slug}`} data-cursor="VEDI" className="relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-graphite">

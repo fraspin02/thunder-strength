@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "placeholders": "node scripts/make-placeholders.mjs"
+    "placeholders": "node scripts/make-placeholders.mjs",
+    "package": "node scripts/package.mjs",
+    "serve:php": "php -S localhost:8080 -t release/public_html php/dev-router.php"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

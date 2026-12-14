@@ -27,6 +27,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          # Anteprima: il pannello /admin funziona in modalità demo e non salva nulla
+          NEXT_PUBLIC_ADMIN_DEMO: "1"
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

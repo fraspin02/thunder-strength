@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import TransitionLink from "@/components/ui/TransitionLink";
-import { formatPrice, products } from "@/data/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import { formatPrice } from "@/data/products";
 import { gsap } from "@/lib/gsap";
 
 const POPULAR = ["Power rack", "Panca regolabile", "Cable crossover", "Chest press", "Manubri"];
@@ -18,11 +19,12 @@ export default function SearchOverlay() {
   const wrap = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  const { products } = useCatalog();
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return products.slice(0, 3);
     return products.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(t.split(" ")[0]));
-  }, [q]);
+  }, [q, products]);
 
   useEffect(() => {
     const w = wrap.current;

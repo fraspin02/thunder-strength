@@ -1,40 +1,34 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import PageChrome from "@/components/layout/PageChrome";
+import LimitedActions from "@/components/limited/LimitedActions";
+import StatusBadge from "@/components/limited/StatusBadge";
+import { useCatalog, useDocumentTitle, useRouteSlug } from "@/components/providers/CatalogProvider";
 import ProductActions from "@/components/shop/ProductActions";
 import ProductGallery from "@/components/shop/ProductGallery";
 import ProductTile from "@/components/shop/ProductTile";
-import LimitedActions from "@/components/limited/LimitedActions";
-import StatusBadge from "@/components/limited/StatusBadge";
-import { categoryOfSub, getSub } from "@/data/catalog";
-import { limitedItems } from "@/data/limited";
-import { formatPrice, getProduct, products } from "@/data/products";
-
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const p = getProduct(slug);
-  return { title: p ? `${p.name} — THUNDER STRENGTH` : "Prodotto — THUNDER STRENGTH", description: p?.description };
-}
+import { formatPrice } from "@/data/products";
+import MissingItem from "./MissingItem";
 
 const PERKS = ["Spedizione e montaggio inclusi", "Garanzia 10 anni sul telaio", "Pagamento a rate", "Consulenza gratuita"];
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const p = getProduct(slug);
-  if (!p) notFound();
+export default function ProductView({ slug: param }: { slug: string }) {
+  const catalog = useCatalog();
+  const slug = useRouteSlug(param);
+  const { products, categoryOfSub, getSub, getProduct, limitedOf } = catalog;
+  const p = slug === null ? undefined : getProduct(slug);
+  useDocumentTitle(p?.name);
+  if (slug === null) return null;
+  if (!p) return <MissingItem />;
   const cat = categoryOfSub(p.sub);
   const sub = getSub(p.sub);
-  const limited = limitedItems.find((l) => l.slug === p.slug);
+  const limited = limitedOf(p.slug);
   const sameLine = products.filter((x) => x.id !== p.id && x.sub === p.sub);
   const related = [...sameLine, ...products.filter((x) => x.id !== p.id && x.sub !== p.sub && x.images.length)].slice(0, 3);
   const onRequest = p.priceOnRequest || p.price === null;
 
   return (
-    <PageChrome>
+    <>
       <div className="container-site pb-section pt-10 md:pt-16">
         <nav aria-label="Percorso" className="eyebrow text-[0.62rem]">
           <ol className="flex flex-wrap items-center gap-2">
@@ -92,7 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   ["Ingombro (L × P × H)", p.specs.ingombro],
                   ["Carico max", p.specs.caricoMax],
                   ["Materiale", p.specs.materiale],
-                ].map(([k, v]) => (
+                ].filter(([, v]) => v).map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-6 py-4">
                     <dt className="eyebrow text-[0.62rem]">{k}</dt>
                     <dd className="text-right text-white">{v}</dd>
@@ -117,6 +111,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </section>
         )}
       </div>
-    </PageChrome>
+    </>
   );
 }

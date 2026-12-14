@@ -1,11 +1,14 @@
+"use client";
+
 import PageIntro, { type Crumb } from "@/components/layout/PageIntro";
 import ProductImage from "@/components/ui/ProductImage";
 import TransitionLink from "@/components/ui/TransitionLink";
 import type { SubCategory } from "@/data/catalog";
-import { productsBySubs } from "@/data/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 /** Pagina di una macro-categoria: riquadri delle sottocategorie al posto dei prodotti. */
 export default function CategoryHub({ title, intro, crumbs, subs }: { title: string; intro: string; crumbs: Crumb[]; subs: SubCategory[] }) {
+  const { productsBySubs } = useCatalog();
   return (
     <div className="container-site pb-section pt-10 md:pt-16">
       <PageIntro crumbs={crumbs} title={title}>

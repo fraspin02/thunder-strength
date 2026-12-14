@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useShop } from "@/components/providers/ShopProvider";
 import TransitionLink from "@/components/ui/TransitionLink";
-import { bestSellers, formatPrice, type Product } from "@/data/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import { formatPrice, type Product } from "@/data/products";
 import { useReveal } from "@/hooks/useReveal";
 import { gsap, MM, useGSAP } from "@/lib/gsap";
 
@@ -54,7 +55,7 @@ export default function BestSellers() {
   const track = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
-  const items = bestSellers();
+  const items = useCatalog().bestSellers();
   useReveal(root);
 
   useGSAP(

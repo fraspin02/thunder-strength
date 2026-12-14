@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Inter } from "next/font/google";
 import type { ReactNode } from "react";
-import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
-import ShopProvider from "@/components/providers/ShopProvider";
-import TransitionProvider from "@/components/providers/TransitionProvider";
-import Cursor from "@/components/ui/Cursor";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -38,18 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
-      <body>
-        <a href="#main" className="sr-only z-[200] rounded bg-red px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
-          Vai al contenuto
-        </a>
-        <SmoothScrollProvider>
-          <ShopProvider>
-            <TransitionProvider>{children}</TransitionProvider>
-          </ShopProvider>
-        </SmoothScrollProvider>
-        <Cursor />
-        <div className="grain" aria-hidden />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

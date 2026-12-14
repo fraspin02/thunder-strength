@@ -6,11 +6,18 @@ Next.js 15 (App Router) · TypeScript · Tailwind 3 · GSAP (ScrollTrigger, Spli
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # export statico in out/ (GitHub Pages)
+npm run package  # build + backend PHP in release/public_html (hosting Apache)
 ```
+
+Produzione su hosting Apache + PHP con pannello `/admin/`: vedi [docs/INSTALLAZIONE.md](docs/INSTALLAZIONE.md).
+Guida per il cliente: [docs/GUIDA-PANNELLO.md](docs/GUIDA-PANNELLO.md).
 
 ## Struttura
 
-- `app/` — layout (font Barlow/Inter, provider, cursore, grana), home `page.tsx`, archivio `prodotti/` e `linee/[slug]` (filtrato per linea), scheda `prodotti/[slug]`
+- `app/(site)/` — sito pubblico (layout con provider, cursore, grana): home, `prodotti/`, `categoria/[slug]`, `linee/[slug]`, scheda `prodotti/[slug]`
+- `app/admin/` + `components/admin/` — pannello di gestione (API PHP; demo in memoria su GitHub Pages)
+- `php/` — backend PHP (API, SQLite, pagine SEO, `.htaccess`)
+- `lib/catalog.ts` + `components/providers/CatalogProvider.tsx` — catalogo: seed della build, poi `/content/catalog.json` pubblicato dal pannello
 - `components/home/<sezione>/` — una cartella per sezione (header, hero, manifesto, lines, flagship, bestsellers, trust, b2b, materials, testimonials, gallery, cta, footer)
 - `components/shop/` — mini-carrello (drawer) con richiesta preventivo su WhatsApp, ricerca overlay
 - `lib/whatsapp.ts` — numero WhatsApp e messaggi precompilati
@@ -18,7 +25,7 @@ npm run build    # export statico in out/ (GitHub Pages)
 - `components/brand/` — fulmine e logo SVG (**TODO: sostituire con SVG ufficiale**)
 - `hooks/` — `useReveal`, `useMagnetic`, `useCountUp`, `useReducedMotion`
 - `lib/gsap.ts` — registrazione plugin, condizioni `matchMedia`, poligoni diagonali a 12°
-- `data/products.ts` — dati mock, pronti da sostituire con Shopify Storefront / Medusa
+- `data/seed.json` — catalogo iniziale; `data/*.ts` — tipi e testi fissi
 - `tailwind.config.ts` — design token (colori, font, scale tipografiche, spacing, easing)
 
 ## Immagini

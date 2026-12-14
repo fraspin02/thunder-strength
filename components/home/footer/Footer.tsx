@@ -1,12 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import { Star } from "@/components/brand/Bolt";
-import { categories } from "@/data/catalog";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import type { Category } from "@/data/catalog";
 import { SITE } from "@/data/site";
 import { waLink } from "@/lib/whatsapp";
 
 // TODO: pagine Assistenza (spedizioni, garanzia, manuali…) ancora da creare
-const COLS: { title: string; links: { label: string; href: string }[] }[] = [
+const cols = (categories: Category[]): { title: string; links: { label: string; href: string }[] }[] => [
   {
     title: "Prodotti",
     links: [
@@ -34,6 +37,7 @@ const SOCIAL = [
 ];
 
 export default function Footer() {
+  const COLS = cols(useCatalog().categories);
   return (
     <footer className="relative overflow-hidden border-t border-white/10 bg-chassis pt-20 text-sm">
       <div className="container-site">

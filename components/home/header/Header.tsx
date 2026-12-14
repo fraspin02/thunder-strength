@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
-import { categories } from "@/data/catalog";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import type { Category } from "@/data/catalog";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -12,7 +13,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 type NavItem = { label: string; short?: string; href: string; children?: { label: string; href: string }[] };
 
 // Menù principale (struttura come gymleco.it): categorie con tendina + pagine istituzionali
-export const NAV: NavItem[] = [
+const buildNav = (categories: Category[]): NavItem[] => [
   ...categories.map((c) => ({
     label: c.name,
     short: c.short,
@@ -50,6 +51,8 @@ export default function Header() {
   const [openSub, setOpenSub] = useState<string | null>(null);
   const { count, setCartOpen, setSearchOpen } = useShop();
   const { lock, unlock, scrollTo } = useSmoothScroll();
+  const { categories } = useCatalog();
+  const NAV = useMemo(() => buildNav(categories), [categories]);
 
   // Header sempre visibile (sticky): trasparente sopra l'hero, nero con blur dopo i primi 40px.
   useGSAP(

@@ -1,8 +1,7 @@
 import PageChrome from "@/components/layout/PageChrome";
 import PageIntro from "@/components/layout/PageIntro";
-import ProductTile from "@/components/shop/ProductTile";
-import { LIMITED_INTRO, PREORDER_NOTE, limitedItems } from "@/data/limited";
-import { getProduct, type Product } from "@/data/products";
+import LimitedGrid from "@/components/views/LimitedGrid";
+import { LIMITED_INTRO, PREORDER_NOTE } from "@/data/limited";
 
 export const metadata = {
   title: "Limited Edition Line — THUNDER STRENGTH",
@@ -10,7 +9,6 @@ export const metadata = {
 };
 
 export default function LimitedEditionPage() {
-  const items = limitedItems.map((l) => getProduct(l.slug)).filter((p): p is Product => !!p);
   return (
     <PageChrome>
       <div className="container-site pb-section pt-10 md:pt-16">
@@ -21,11 +19,7 @@ export default function LimitedEditionPage() {
           <p className="text-white">{PREORDER_NOTE}</p>
         </PageIntro>
 
-        <div className="mt-section grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((p, i) => (
-            <ProductTile key={p.id} p={p} priority={i < 3} />
-          ))}
-        </div>
+        <LimitedGrid />
       </div>
     </PageChrome>
   );

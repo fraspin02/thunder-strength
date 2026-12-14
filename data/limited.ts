@@ -1,5 +1,5 @@
-// LIMITED EDITION LINE. Disponibilità e colori si cambiano qui (in futuro dalla dashboard).
-// I macchinari sono anche prodotti normali in data/products.ts (stesso slug), così finiscono in carrello e ricerca.
+// LIMITED EDITION LINE. Stato, pezzi ed epoca si gestiscono dal pannello /admin; testi e colori qui.
+// I macchinari sono anche prodotti normali del catalogo (stesso slug), così finiscono in carrello e ricerca.
 
 export type LimitedStatus = "disponibile" | "in-arrivo" | "esaurito";
 
@@ -12,7 +12,7 @@ export const STATUS_LABEL: Record<LimitedStatus, string> = {
 export type Swatch = { name: string; hex: string };
 
 export type LimitedItem = {
-  /** slug del prodotto in data/products.ts */
+  /** slug del prodotto */
   slug: string;
   status: LimitedStatus;
   /** pezzi prodotti in questa serie */
@@ -43,28 +43,4 @@ export const SEAT_COLORS: Swatch[] = [
   { name: "Rosso", hex: "#A3121F" },
   { name: "Blu navy", hex: "#1E2D50" },
   { name: "Cuoio vintage", hex: "#7A4A2A" },
-];
-
-export const limitedItems: LimitedItem[] = [
-  {
-    slug: "pullover-machine-limited",
-    status: "disponibile",
-    pieces: 30,
-    era: "Fine anni '90",
-    details: ["Camma ellittica riprodotta sul disegno originale", "Cintura di sicurezza in cuoio", "Leva di pre-stiramento a pedale", "Carico a dischi, bracci indipendenti"],
-  },
-  {
-    slug: "hack-squat-limited",
-    status: "in-arrivo",
-    pieces: 25,
-    era: "Inizio anni 2000",
-    details: ["Pedana inclinata antiscivolo in alluminio", "Spalliere imbottite ad alta densità", "Guide su cuscinetti lineari", "Fermi di sicurezza su 6 altezze"],
-  },
-  {
-    slug: "t-bar-row-limited",
-    status: "esaurito",
-    pieces: 20,
-    era: "Fine anni '90",
-    details: ["Appoggio petto regolabile", "Doppia impugnatura: presa larga e neutra", "Pedana con poggiapiedi in rilievo", "Carico a dischi"],
-  },
 ];

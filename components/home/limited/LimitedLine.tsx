@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRef } from "react";
 import StatusBadge from "@/components/limited/StatusBadge";
 import ProductImage from "@/components/ui/ProductImage";
-import { limitedItems } from "@/data/limited";
-import { getProduct } from "@/data/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 import { useReveal } from "@/hooks/useReveal";
 
 /** Home: LIMITED EDITION LINE, i tre macchinari subito sotto il visual. */
 export default function LimitedLine() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
+  const { limited: limitedItems, getProduct } = useCatalog();
 
   return (
     <section ref={root} id="limited" aria-labelledby="limited-title" className="relative bg-chassis py-section">
