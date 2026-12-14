@@ -17,6 +17,8 @@ export default function CatalogProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<CatalogData>(SEED);
 
   useEffect(() => {
+    // Anteprima GitHub Pages: nessun catalogo pubblicato, si usa il seed
+    if (process.env.NEXT_PUBLIC_ADMIN_DEMO === "1") return;
     let alive = true;
     fetch(`${basePath}/content/catalog.json`, { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
