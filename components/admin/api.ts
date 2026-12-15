@@ -16,7 +16,6 @@ export const KEY_OF: Record<CollectionName, string> = {
   realizations: "id",
 };
 
-export type Revision = { id: number; createdAt: string; summary: string };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Item = Record<string, any>;
 
@@ -35,11 +34,7 @@ export interface AdminApi {
   remove(collection: CollectionName, key: string): Promise<CatalogData>;
   reorder(collection: CollectionName, keys: string[]): Promise<CatalogData>;
   upload(file: File): Promise<string>;
-  revisions(): Promise<Revision[]>;
-  revert(id: number): Promise<CatalogData>;
   changePassword(current: string, password: string): Promise<void>;
-  importCatalog(data: unknown): Promise<CatalogData>;
-  backupUrl(): string | null;
 }
 
 /* ---------------- PHP ---------------- */
@@ -100,19 +95,9 @@ function phpApi(): AdminApi {
       form.append("file", file);
       return (await call<{ path: string }>("upload", { form })).path;
     },
-    async revisions() {
-      return (await call<{ revisions: Revision[] }>("revisions")).revisions;
-    },
-    async revert(id) {
-      return (await call<{ catalog: CatalogData }>("revert", { body: { id } })).catalog;
-    },
     async changePassword(current, password) {
       await call("password", { body: { current, password } });
     },
-    async importCatalog(data) {
-      return (await call<{ catalog: CatalogData }>("import", { body: data })).catalog;
-    },
-    backupUrl: () => url("backup"),
   };
 }
 
@@ -130,13 +115,11 @@ const slugify = (s: string) =>
 function demoApi(): AdminApi {
   let data: CatalogData = structuredClone(SEED);
   let user: string | null = null;
-  const history: (Revision & { data: CatalogData })[] = [{ id: 1, createdAt: SEED.updatedAt, summary: "Catalogo iniziale", data: structuredClone(SEED) }];
   const wait = () => new Promise((r) => setTimeout(r, 150));
 
-  function commit(next: CatalogData, summary: string) {
+  function commit(next: CatalogData) {
     next.updatedAt = new Date().toISOString();
     data = next;
-    history.unshift({ id: history[0].id + 1, createdAt: next.updatedAt, summary, data: structuredClone(next) });
     return structuredClone(data);
   }
 
@@ -181,40 +164,28 @@ function demoApi(): AdminApi {
         } else if (at >= 0) next.limited[at] = { ...limited, slug: item.slug };
         else next.limited.push({ ...limited, slug: item.slug });
       }
-      return commit(next, `${originalKey === null ? "Aggiunto" : "Modificato"}: ${item.name ?? item.slug ?? ""}`);
+      return commit(next);
     },
     async remove(collection, key) {
       await wait();
       const next = structuredClone(data);
       const k = KEY_OF[collection];
       (next[collection] as Item[]).splice((next[collection] as Item[]).findIndex((x) => x[k] === key), 1);
-      return commit(next, "Eliminato un elemento");
+      return commit(next);
     },
     async reorder(collection, keys) {
       const next = structuredClone(data);
       const k = KEY_OF[collection];
       const list = next[collection] as Item[];
       (next as unknown as Record<string, Item[]>)[collection] = keys.map((key) => list.find((x) => x[k] === key)!);
-      return commit(next, "Cambiato ordine");
+      return commit(next);
     },
     async upload(file) {
       return URL.createObjectURL(file);
     },
-    async revisions() {
-      return history.map(({ id, createdAt, summary }) => ({ id, createdAt, summary }));
-    },
-    async revert(id) {
-      const rev = history.find((r) => r.id === id);
-      if (!rev) throw new ApiError("Versione non trovata.", 422);
-      return commit(structuredClone(rev.data), `Ripristinata la versione del ${rev.createdAt}`);
-    },
     async changePassword() {
       await wait();
     },
-    async importCatalog(d) {
-      return commit(d as CatalogData, "Importato catalogo da backup");
-    },
-    backupUrl: () => null,
   };
 }
 

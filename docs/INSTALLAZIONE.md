@@ -42,9 +42,9 @@ La build non contiene queste cartelle, quindi una sovrascrittura normale non le 
 
 ## Come funziona
 
-- Ogni salvataggio nel pannello crea una nuova versione nel database SQLite
-  (`_private/thunder.sqlite`); le ultime 200 restano nel database (non visibili nel pannello).
-  Poi pubblica `content/catalog.json` e `content/sitemap.xml`.
+- Ogni salvataggio nel pannello aggiorna il catalogo nel database SQLite
+  (`_private/thunder.sqlite`, solo la versione attuale) e pubblica `content/catalog.json` e
+  `content/sitemap.xml`.
 - Il sito parte dal catalogo della build, poi legge `content/catalog.json`, quindi le modifiche
   sono visibili subito, senza nuova build.
 - `/prodotti/<slug>/`, `/categoria/<slug>/` e `/linee/<slug>/` passano da `api/page.php`, che

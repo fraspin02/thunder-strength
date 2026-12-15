@@ -1,9 +1,9 @@
 <?php
-// Catalogo salvato come versioni (revisions) in SQLite: ogni modifica crea una nuova versione,
-// le precedenti restano ripristinabili. Dopo ogni modifica si pubblicano content/catalog.json e la sitemap.
+// Catalogo salvato in SQLite (tabella revisions, si tiene solo l'ultima versione).
+// Dopo ogni modifica si pubblicano content/catalog.json e la sitemap.
 declare(strict_types=1);
 
-const KEEP_REVISIONS = 200;
+const KEEP_REVISIONS = 1;
 
 function content_dir(): string
 {
@@ -115,22 +115,6 @@ function sitemap(array $c): string
         $xml .= '  <url><loc>' . htmlspecialchars($base . $p, ENT_XML1) . "</loc><lastmod>$day</lastmod></url>\n";
     }
     return $xml . "</urlset>\n";
-}
-
-function list_revisions(): array
-{
-    return db()->query('SELECT id, created_at AS createdAt, summary FROM revisions ORDER BY id DESC LIMIT ' . KEEP_REVISIONS)->fetchAll();
-}
-
-function revision_data(int $id): array
-{
-    $st = db()->prepare('SELECT data, created_at FROM revisions WHERE id = ?');
-    $st->execute([$id]);
-    $row = $st->fetch();
-    if (!$row) {
-        invalid('Versione non trovata.');
-    }
-    return [json_decode($row['data'], true), $row['created_at']];
 }
 
 /** Legge il catalogo pubblico già pubblicato (veloce, senza database). */

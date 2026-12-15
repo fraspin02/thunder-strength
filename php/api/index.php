@@ -108,67 +108,11 @@ try {
             require_write();
             json_out(['path' => handle_upload()]);
 
-        case 'GET revisions':
-            require_user();
-            json_out(['revisions' => list_revisions()]);
-
-        case 'POST revert':
-            require_write();
-            $in = request_json();
-            [$data, $createdAt] = revision_data((int) ($in['id'] ?? 0));
-            $catalog = commit(normalize_catalog($data), 'Ripristinata la versione del ' . $createdAt);
-            json_out(['catalog' => $catalog]);
-
-        case 'GET backup':
-            require_user();
-            send_backup();
-
-        case 'POST import':
-            require_write();
-            $catalog = commit(normalize_catalog(request_json()), 'Importato catalogo da backup');
-            json_out(['catalog' => $catalog]);
     }
     fail('Azione sconosciuta.', 404);
 } catch (Invalid $e) {
     fail($e->getMessage(), 422);
 } catch (Throwable $e) {
     error_log('[thunder-admin] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-    fail('Errore del server: riprova. Se il problema continua, scarica un backup.', 500);
-}
-
-/** Backup: catalogo completo + foto caricate in uno ZIP (solo JSON se ZipArchive non c'è). */
-function send_backup(): void
-{
-    $catalog = load_catalog();
-    $json = json_encode($catalog, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    $stamp = gmdate('Y-m-d-His');
-    header('Cache-Control: no-store');
-    header('X-Content-Type-Options: nosniff');
-    if (!class_exists('ZipArchive')) {
-        header('Content-Type: application/json; charset=utf-8');
-        header("Content-Disposition: attachment; filename=\"thunder-backup-$stamp.json\"");
-        echo $json;
-        exit;
-    }
-    $tmp = tempnam(sys_get_temp_dir(), 'thb');
-    $zip = new ZipArchive();
-    $zip->open($tmp, ZipArchive::OVERWRITE);
-    $zip->addFromString('catalog.json', $json);
-    $uploads = content_dir() . '/uploads';
-    if (is_dir($uploads)) {
-        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($uploads, FilesystemIterator::SKIP_DOTS));
-        foreach ($it as $file) {
-            if ($file->isFile() && preg_match('/\.(webp|jpe?g|png)$/i', $file->getFilename())) {
-                $rel = 'content/uploads/' . str_replace('\\', '/', substr($file->getPathname(), strlen($uploads) + 1));
-                $zip->addFile($file->getPathname(), $rel);
-            }
-        }
-    }
-    $zip->close();
-    header('Content-Type: application/zip');
-    header("Content-Disposition: attachment; filename=\"thunder-backup-$stamp.zip\"");
-    header('Content-Length: ' . filesize($tmp));
-    readfile($tmp);
-    @unlink($tmp);
-    exit;
+    fail('Errore del server: riprova tra poco.', 500);
 }
