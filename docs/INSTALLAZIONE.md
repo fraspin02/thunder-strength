@@ -27,7 +27,7 @@ scritta in `site/release/CREDENZIALI.txt`. Questo file non va caricato sull'host
    i file nascosti `.htaccess`.
 2. Apri `https://dominio/admin/` ed entra con le credenziali iniziali. Al primo accesso il pannello
    crea il database e pubblica il catalogo.
-3. Da **Account e backup**, cambia subito la password.
+3. Da **Account**, cambia subito la password.
 4. Se l'hosting non forza già HTTPS, togli il `#` dalle tre righe indicate nel `.htaccess`.
 
 ## Aggiornare il sito (nuova build)
@@ -43,8 +43,8 @@ La build non contiene queste cartelle, quindi una sovrascrittura normale non le 
 ## Come funziona
 
 - Ogni salvataggio nel pannello crea una nuova versione nel database SQLite
-  (`_private/thunder.sqlite`), e le ultime 200 restano ripristinabili da **Cronologia**. Poi
-  pubblica `content/catalog.json` e `content/sitemap.xml`.
+  (`_private/thunder.sqlite`); le ultime 200 restano nel database (non visibili nel pannello).
+  Poi pubblica `content/catalog.json` e `content/sitemap.xml`.
 - Il sito parte dal catalogo della build, poi legge `content/catalog.json`, quindi le modifiche
   sono visibili subito, senza nuova build.
 - `/prodotti/<slug>/`, `/categoria/<slug>/` e `/linee/<slug>/` passano da `api/page.php`, che
@@ -64,12 +64,12 @@ La build non contiene queste cartelle, quindi una sovrascrittura normale non le 
 
 ## Backup e ripristino
 
-- **Account e backup → Scarica backup** scarica uno ZIP con `catalog.json` e le foto caricate.
-- Ripristino: ricarica via FTP la cartella `content/uploads/` dello ZIP, poi
-  **Importa catalog.json** dal pannello.
-- Password dimenticata: via FTP cancella `_private/thunder.sqlite` (il catalogo va prima salvato
-  con un backup) e ricarica `api/config.php` da una nuova `npm run package`. Al primo accesso
-  valgono di nuovo le credenziali iniziali, poi reimporta il backup.
+Il pannello non ha funzioni di backup. Per una copia completa scarica via FTP le cartelle
+`_private/` (database) e `content/` (catalogo pubblicato e foto caricate). Per ripristinare,
+ricaricale al loro posto.
+
+Password dimenticata: va reimpostata a mano nella tabella `users` del database
+(`_private/thunder.sqlite`, campo `hash`, valore generato con `password_hash` di PHP).
 
 ## Prova in locale
 

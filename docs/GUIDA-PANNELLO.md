@@ -34,13 +34,6 @@ un'altra sottocategoria.
 - **Partner**: sul sito vengono raggruppati per regione.
 - **Realizzazioni**: palestra, città, anno, foto e macchinari installati (uno per riga).
 
-## Cronologia
+## Account
 
-Ogni salvataggio viene registrato. Se qualcosa va storto, **Ripristina** riporta tutto il catalogo
-a com'era in quel momento. Anche il ripristino viene registrato, quindi si può tornare indietro.
-
-## Account e backup
-
-- **Cambia password**: almeno 10 caratteri.
-- **Scarica backup**: scarica un file ZIP con tutto il catalogo e le foto. Conviene farlo ogni
-  tanto e conservarlo al sicuro.
+**Cambia password**: almeno 10 caratteri.

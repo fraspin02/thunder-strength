@@ -2,19 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { CatalogData } from "@/lib/catalog";
-import { api, ApiError, IS_DEMO, type Revision } from "./api";
+import { api, ApiError, IS_DEMO } from "./api";
 import EntityEditor from "./EntityEditor";
 import { btnGhost, btnPrimary, inputCls } from "./fields";
 import { SECTIONS } from "./schemas";
 import { confirmLeave, setUnsaved } from "./unsaved";
 
-type View = (typeof SECTIONS)[number]["collection"] | "home" | "history" | "account";
+type View = (typeof SECTIONS)[number]["collection"] | "home" | "account";
 
 const NAV: { id: View; label: string }[] = [
   { id: "home", label: "Home" },
   ...SECTIONS.map((s) => ({ id: s.collection as View, label: s.title })),
-  { id: "history", label: "Cronologia" },
-  { id: "account", label: "Account e backup" },
+  { id: "account", label: "Account" },
 ];
 
 const siteBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -119,10 +118,8 @@ export default function AdminApp() {
           <Home catalog={catalog} go={go} />
         ) : section ? (
           <EntityEditor key={`${section.collection}-${newToken}`} section={section} catalog={catalog} onCatalog={setCatalog} run={run} startNew={newToken > 0} />
-        ) : view === "history" ? (
-          <History onCatalog={setCatalog} run={run} />
         ) : (
-          <Account catalog={catalog} onCatalog={setCatalog} run={run} onLogout={logout} />
+          <Account run={run} onLogout={logout} />
         )}
       </main>
 
@@ -217,56 +214,14 @@ function Login({ onLogin }: { onLogin: (u: string) => void }) {
 }
 
 type PanelProps = {
-  onCatalog: (c: CatalogData) => void;
   run: <T>(fn: () => Promise<T>, okMessage?: string) => Promise<T | undefined>;
 };
 
-function History({ onCatalog, run }: PanelProps) {
-  const [list, setList] = useState<Revision[] | null>(null);
-  const load = useCallback(() => run(() => api.revisions()).then((r) => r && setList(r)), [run]);
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  async function revert(r: Revision) {
-    if (!window.confirm(`Ripristinare il catalogo com'era il ${fmtDate(r.createdAt)}?`)) return;
-    const c = await run(() => api.revert(r.id), "Versione ripristinata");
-    if (c) {
-      onCatalog(c);
-      load();
-    }
-  }
-
-  return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold">Cronologia</h1>
-      <ul className="mt-6 divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        {list?.map((r, i) => (
-          <li key={r.id} className="flex items-center gap-4 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-base text-neutral-900">{r.summary}</p>
-              <p className="text-sm text-neutral-500">{fmtDate(r.createdAt)}</p>
-            </div>
-            {i === 0 ? (
-              <span className="text-sm font-medium text-green-700">Versione attuale</span>
-            ) : (
-              <button type="button" className={btnGhost} onClick={() => revert(r)}>
-                Ripristina
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: CatalogData; onLogout: () => void }) {
+function Account({ run, onLogout }: PanelProps & { onLogout: () => void }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   async function changePassword(e: FormEvent) {
     e.preventDefault();
@@ -281,35 +236,9 @@ function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: 
     }
   }
 
-  function downloadJson() {
-    const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `thunder-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
-
-  async function importFile(files: FileList | null) {
-    const f = files?.[0];
-    if (fileRef.current) fileRef.current.value = "";
-    if (!f) return;
-    let data: unknown;
-    try {
-      data = JSON.parse(await f.text());
-    } catch {
-      return run(() => Promise.reject(new Error("Il file non è un backup valido (catalog.json).")));
-    }
-    if (!window.confirm("Sostituire tutto il catalogo con quello del backup? La versione attuale resta nella cronologia.")) return;
-    const c = await run(() => api.importCatalog(data), "Backup importato");
-    if (c) onCatalog(c);
-  }
-
-  const backupUrl = api.backupUrl();
-
   return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold">Account e backup</h1>
+      <h1 className="text-2xl font-bold">Account</h1>
 
       <form onSubmit={changePassword} className="mt-6 space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
         <h2 className="text-lg font-semibold">Cambia password</h2>
@@ -325,25 +254,6 @@ function Account({ catalog, onCatalog, run, onLogout }: PanelProps & { catalog: 
           Aggiorna password
         </button>
       </form>
-
-      <section className="mt-6 space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
-        <h2 className="text-lg font-semibold">Backup</h2>
-        <div className="flex flex-wrap gap-3">
-          {backupUrl ? (
-            <a href={backupUrl} className={btnPrimary}>
-              Scarica backup
-            </a>
-          ) : (
-            <button type="button" className={btnPrimary} onClick={downloadJson}>
-              Scarica backup
-            </button>
-          )}
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importFile(e.target.files)} />
-          <button type="button" className={btnGhost} onClick={() => fileRef.current?.click()}>
-            Importa catalog.json
-          </button>
-        </div>
-      </section>
 
       <button type="button" className={`${btnGhost} mt-6 md:hidden`} onClick={onLogout}>
         Esci

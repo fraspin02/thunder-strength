@@ -118,7 +118,7 @@ export default function EntityEditor({ section, catalog, onCatalog, run, startNe
 
   async function remove(item: Item) {
     const r = section.row(item, catalog);
-    if (!window.confirm(`Eliminare ${section.the} “${r.title}”?\n\nPotrai recuperarlo dalla Cronologia.`)) return;
+    if (!window.confirm(`Eliminare ${section.the} “${r.title}”?`)) return;
     const next = await run(() => api.remove(section.collection, String(item[key])), "Eliminato");
     if (next) {
       setUnsaved(false);
